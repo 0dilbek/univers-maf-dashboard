@@ -9,6 +9,11 @@ class PublicLandingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Shahar uxlaydi')
         self.assertContains(response, '28 rol + geroy')
+        self.assertContains(response, 'https://t.me/bloodymafiauzbot?startgroup=true')
+        self.assertContains(response, '@bloodymafiabotnews')
+        self.assertContains(response, '/cancel')
+        self.assertContains(response, 'premium-modes.png')
+        self.assertNotContains(response, '/team')
 
     def test_owner_login_has_its_own_route(self):
         response = self.client.get(reverse('owner_login'))

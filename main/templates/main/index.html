@@ -34,21 +34,21 @@
             <span class="brand-copy"><b>BloodyMafia</b><small>Telegram game</small></span>
         </a>
         <nav class="desktop-nav" aria-label="Asosiy navigatsiya">
+            <a href="#premium">Premium</a>
             <a href="#qanday">Qanday o‘ynaladi</a>
             <a href="#rejimlar">Rejimlar</a>
-            <a href="#rollar">Rollar</a>
             <a href="#buyruqlar">Buyruqlar</a>
-            <a href="#savollar">Savollar</a>
+            <a href="#obuna">Obuna</a>
         </nav>
         <div class="header-actions">
             <a class="owner-link" href="{% url 'owner_login' %}">Guruh kabineti</a>
-            <a class="button button-small" href="https://t.me/Bloodymafiarobot?startgroup=true" target="_blank" rel="noopener">Botni qo‘shish <svg><use href="#i-arrow"/></svg></a>
+            <a class="button button-small" href="https://t.me/bloodymafiauzbot?startgroup=true" target="_blank" rel="noopener">Botni qo‘shish <svg><use href="#i-arrow"/></svg></a>
             <button class="menu-button" type="button" aria-label="Menyuni ochish" aria-expanded="false" data-menu-button><svg><use href="#i-menu"/></svg></button>
         </div>
     </header>
 
     <div class="mobile-panel" data-mobile-panel>
-        <a href="#qanday">Qanday o‘ynaladi</a><a href="#rejimlar">Rejimlar</a><a href="#rollar">Rollar</a><a href="#buyruqlar">Buyruqlar</a><a href="#savollar">Savollar</a>
+        <a href="#premium">Premium imkoniyatlar</a><a href="#qanday">Qanday o‘ynaladi</a><a href="#rejimlar">Rejimlar</a><a href="#buyruqlar">Buyruqlar</a><a href="#obuna">Obuna</a><a href="#savollar">Savollar</a>
         <a href="{% url 'owner_login' %}">Guruh kabineti</a>
     </div>
 
@@ -62,7 +62,7 @@
                 <h1>Shahar uxlaydi.<br><em>O‘yin boshlanadi.</em></h1>
                 <p>Do‘stlaringizni bir guruhga jamlang. Bot boshlovchilik qiladi, rollarni maxfiy tarqatadi va har bir qaroringizni keskin sarguzashtga aylantiradi.</p>
                 <div class="hero-actions">
-                    <a class="button button-primary" href="https://t.me/Bloodymafiarobot?startgroup=true" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg> Guruhga qo‘shish</a>
+                    <a class="button button-primary" href="https://t.me/bloodymafiauzbot?startgroup=true" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg> Guruhga qo‘shish</a>
                     <a class="button button-ghost" href="#qanday">Qoidalarni ko‘rish <svg><use href="#i-arrow"/></svg></a>
                 </div>
                 <div class="hero-proof">
@@ -87,6 +87,26 @@
             <div class="trust-item reveal delay-2"><span class="trust-icon"><svg><use href="#i-spark"/></svg></span><div><strong>Har safar boshqacha</strong><small>Rejimlar, geroylar va maxsus hodisalar</small></div></div>
         </section>
 
+        <section class="premium-intro" id="premium">
+            <div class="premium-intro-copy reveal">
+                <span class="section-kicker">Bloody Premium</span>
+                <h2>Bu sahifa aynan<br><em>premium bot</em> haqida</h2>
+                <p><b>@bloodymafiauzbot</b> — guruh obunasi asosida ishlaydigan to‘liq BloodyMafia tajribasi. Free botdagi Classic va Baku chegarasidan tashqari, bu yerda barcha premium rejimlar, chuqur sozlamalar, iqtisod, VIP va Geroy tizimlari ochiladi.</p>
+                <div class="premium-links">
+                    <a class="button button-primary" href="https://t.me/bloodymafiauzbot" target="_blank" rel="noopener">Premium botni ochish <svg><use href="#i-arrow"/></svg></a>
+                    <a class="premium-channel" href="https://t.me/bloodymafiabotnews" target="_blank" rel="noopener">Yangiliklar kanali ↗</a>
+                </div>
+            </div>
+            <div class="premium-feature-grid reveal delay-1">
+                <article><span>10</span><div><b>Premium rejim</b><small>Classicdan Para x Bloodygacha</small></div></article>
+                <article><span>28</span><div><b>Asosiy rol</b><small>Har biri alohida vazifa va shart bilan</small></div></article>
+                <article><span>⚜️</span><div><b>Geroy tizimi</b><small>Daraja, patron, qalqon va bozor</small></div></article>
+                <article><span>♛</span><div><b>VIP darajalar</b><small>Plus, Pro, Ultra va guruh boosti</small></div></article>
+                <article><span>◈</span><div><b>To‘liq iqtisod</b><small>Dollar, olmos, XCoin va sovg‘alar</small></div></article>
+                <article><span>⚙</span><div><b>Web sozlamalar</b><small>Rejim, rol, vaqt va ruxsatlar</small></div></article>
+            </div>
+        </section>
+
         <section class="section how-section" id="qanday">
             <div class="section-heading centered reveal">
                 <span class="section-kicker">Boshlash juda oson</span>
@@ -103,6 +123,7 @@
 
         <section class="section dark-section game-flow">
             <div class="section-heading split reveal"><div><span class="section-kicker">O‘yin anatomiyasi</span><h2>Har bir qaror<br>iz qoldiradi</h2></div><p>Tun — maxfiy harakatlar uchun. Kun — himoya, ayblov va ovoz uchun. To‘g‘ri jamoa qolguncha aylana davom etadi.</p></div>
+            <figure class="story-image reveal"><img src="{% static 'main/images/night-actions.png' %}" alt="Tunda bir vaqtda harakat qilayotgan Komissar, Mafia, Doktor va kuzatuvchi rol" loading="lazy"><figcaption><span>🌙 Tungi faza</span> Bot har bir faol rolga shaxsiy tanlov yuboradi; qarorlar bir-biriga ta’sir qilib, tonggi natijani yaratadi.</figcaption></figure>
             <div class="timeline" data-timeline>
                 <div class="timeline-track"><span class="timeline-progress"></span></div>
                 <article class="phase reveal active"><span class="phase-dot"><svg><use href="#i-users"/></svg></span><span class="phase-index">01</span><h3>Yig‘ilish</h3><p>O‘yinchilar maxsus havola orqali qo‘shiladi. Bot ro‘yxatni va tayyorgarlikni nazorat qiladi.</p></article>
@@ -115,14 +136,20 @@
 
         <section class="section modes-section" id="rejimlar">
             <div class="section-heading split reveal"><div><span class="section-kicker">Bitta bot, ko‘p ssenariy</span><h2>O‘zingizga mos<br>rejimni tanlang</h2></div><p>Sokin klassikadan tortib, murakkab jamoaviy janglargacha. Rejimni guruh sozlamalarida o‘zgartirish mumkin.</p></div>
-            <div class="modes-grid">
-                <article class="mode-card mode-featured reveal"><div class="mode-art classic-art"><span class="big-symbol">♠</span><span class="card card-one">A</span><span class="card card-two">K</span></div><div class="mode-copy"><span class="mode-tag">Boshlovchilar uchun</span><h3>Classic</h3><p>Don, Mafia, Komissar, Doktor va tinch aholi. Asosiy qoida va sof mantiq.</p><ul><li>Tez o‘rganiladi</li><li>Muvozanatli rollar</li></ul></div></article>
-                <article class="mode-card reveal delay-1"><div class="mode-icon red">♦</div><span class="mode-tag">Keskin</span><h3>Bloody</h3><p>Ko‘proq maxsus rollar, murakkab tungi to‘qnashuvlar va kutilmagan burilishlar.</p></article>
-                <article class="mode-card reveal delay-2"><div class="mode-icon blue">VS</div><span class="mode-tag">Jamoaviy</span><h3>VS Game</h3><p>Rangli jamoalarga bo‘lining va o‘z safingiz bilan taktik g‘alaba uchun kurashing.</p></article>
-                <article class="mode-card reveal"><div class="mode-icon green">☣</div><span class="mode-tag">Infeksiya</span><h3>Zombie</h3><p>Zombilar shaharni egallashga urinadi. Classic, Baku va Bloody variantlari mavjud.</p></article>
-                <article class="mode-card reveal delay-1"><div class="mode-icon gold">∞</div><span class="mode-tag">Juftlik</span><h3>Para</h3><p>Hamkoringiz bilan birga tirik qoling. Juftlik rishtasi yangi g‘alaba shartini yaratadi.</p></article>
-                <article class="mode-card reveal delay-2"><div class="mode-icon violet">✦</div><span class="mode-tag">Kengaytirilgan</span><h3>Baku & Mega</h3><p>Katta guruhlar uchun keng rol tarkibi, tezroq dinamika va ko‘proq maxsus qobiliyat.</p></article>
+            <figure class="modes-panorama reveal"><img src="{% static 'main/images/premium-modes.png' %}" alt="Classic, Bloody va Zombie premium rejimlari tasviri" loading="lazy"><figcaption><b>10 ta rejim — o‘n xil taktika.</b><span>Guruh admini rejimni <code>/sozlamalar</code> yoki web-kabinet orqali tanlaydi.</span></figcaption></figure>
+            <div class="exact-modes-grid">
+                <article class="exact-mode reveal"><span>01</span><div><b>Classic</b><p>Asosiy rollar va sof ijtimoiy deduksiya. Yangi o‘yinchilar uchun eng tushunarli boshlanish.</p></div></article>
+                <article class="exact-mode reveal delay-1"><span>02</span><div><b>Baku</b><p>Klassikadan kengroq rol tarkibi va faolroq tungi dinamika.</p></div></article>
+                <article class="exact-mode reveal delay-2"><span>03</span><div><b>Bloody</b><p>Premium maxsus rollar, ko‘p qatlamli himoya va murakkab g‘alaba shartlari.</p></div></article>
+                <article class="exact-mode reveal"><span>04</span><div><b>Bloody Mega</b><p>Katta guruhlar uchun Bloody rollarining yanada keng tarkibi.</p></div></article>
+                <article class="exact-mode reveal delay-1"><span>05</span><div><b>Zombie x Classic</b><p>Bitta Zombi bilan boshlanadi; infeksiya yoyilishidan oldin uni topish kerak.</p></div></article>
+                <article class="exact-mode reveal delay-2"><span>06</span><div><b>Zombie x Baku</b><p>Baku rollari va ko‘payib boruvchi Zombi xavfi bir o‘yinda.</p></div></article>
+                <article class="exact-mode reveal"><span>07</span><div><b>Zombie x Bloody</b><p>Eng murakkab maxsus rollar infeksiya mexanikasi bilan to‘qnashadi.</p></div></article>
+                <article class="exact-mode reveal delay-1"><span>08</span><div><b>Para x Classic</b><p>Juftlar bir taqdirga bog‘lanadi: biri o‘lsa, sherigi ham o‘yindan chiqadi.</p></div></article>
+                <article class="exact-mode reveal delay-2"><span>09</span><div><b>Para x Baku</b><p>Juftlik rishtasi Baku tarkibidagi maxsus rollar bilan birlashadi.</p></div></article>
+                <article class="exact-mode reveal"><span>10</span><div><b>Para x Bloody</b><p>Premium rollar, juftlik strategiyasi va eng yuqori tavakkal darajasi.</p></div></article>
             </div>
+            <div class="vs-note reveal"><span class="mode-icon blue">VS</span><div><b>VS — rejim ustidagi jamoaviy format</b><p><code>/vsgame</code> yoki <code>/vsgame2…6</code> tanlangan rejimni rangli jamoalar formatida boshlaydi. Bu Arena jamoa tizimi emas — Bloody premium botning o‘yin formatidir.</p></div></div>
         </section>
 
         <section class="section roles-section" id="rollar">
@@ -169,40 +196,112 @@
         </section>
 
         <section class="section commands-section" id="buyruqlar">
-            <div class="section-heading split reveal"><div><span class="section-kicker">Tezkor lug‘at</span><h2>Kerakli buyruq —<br>kerakli vaqtda</h2></div><p>Buyruqlarni guruhga yoki botning shaxsiy chatiga yuboring. Ayrim boshqaruv buyruqlari faqat adminlar uchun ishlaydi.</p></div>
+            <div class="section-heading split reveal"><div><span class="section-kicker">To‘liq buyruqlar katalogi</span><h2>Kim ishlatishi ham<br>aniq ko‘rsatilgan</h2></div><p>Katalog Bloody premium routerlaridagi barcha matnli buyruqlarni qamrab oladi. <b>Guruh admini</b> va <b>bot admini</b> bir xil emas: bot adminiga tegishli servis komandalar oddiy foydalanuvchida ishlamaydi.</p></div>
+            <div class="permission-legend reveal"><span><i class="perm-dot user"></i> Barcha foydalanuvchilar</span><span><i class="perm-dot group"></i> Guruh admini</span><span><i class="perm-dot mixed"></i> Guruhda sozlanadigan ruxsat</span><span><i class="perm-dot vip"></i> VIP/Maxsus shart</span><span><i class="perm-dot bot"></i> Faqat bot admini</span></div>
             <div class="command-layout">
                 <div class="command-tabs reveal" role="tablist">
-                    <button class="active" data-command-tab="game"><span>🎮</span><div><b>O‘yin</b><small>Yaratish va boshqarish</small></div><svg><use href="#i-chevron"/></svg></button>
-                    <button data-command-tab="profile"><span>👤</span><div><b>Profil</b><small>Hisob va reyting</small></div><svg><use href="#i-chevron"/></svg></button>
-                    <button data-command-tab="world"><span>✨</span><div><b>Kengaytirilgan</b><small>Rejim, jamoa va geroy</small></div><svg><use href="#i-chevron"/></svg></button>
+                    <button class="active" data-command-tab="game"><span>🎮</span><div><b>O‘yin va guruh</b><small>10 ta buyruq</small></div><svg><use href="#i-chevron"/></svg></button>
+                    <button data-command-tab="profile"><span>📊</span><div><b>Profil va reyting</b><small>13 ta buyruq</small></div><svg><use href="#i-chevron"/></svg></button>
+                    <button data-command-tab="economy"><span>💎</span><div><b>Iqtisod va sovg‘a</b><small>14 buyruq + shop</small></div><svg><use href="#i-chevron"/></svg></button>
+                    <button data-command-tab="special"><span>⚜️</span><div><b>Para, VIP, Geroy</b><small>7 ta buyruq</small></div><svg><use href="#i-chevron"/></svg></button>
+                    <button class="danger-tab" data-command-tab="botadmin"><span>🔐</span><div><b>Bot admini</b><small>39 ta servis buyrug‘i</small></div><svg><use href="#i-chevron"/></svg></button>
                 </div>
                 <div class="command-window reveal delay-1">
-                    <div class="window-bar"><span></span><span></span><span></span><b>BloodyMafia buyruqlari</b></div>
+                    <div class="window-bar"><span></span><span></span><span></span><b>@bloodymafiauzbot · buyruqlar</b></div>
                     <div class="command-panel active" data-command-panel="game">
-                        <div class="command-row"><code>/game</code><div><b>O‘yin yaratish</b><small>Guruhda yangi oddiy o‘yin xonasini ochadi.</small></div><span class="admin-badge">ADMIN</span></div>
-                        <div class="command-row"><code>/vsgame</code><div><b>Jamoaviy o‘yin</b><small>Rangli jamoalar bilan VS o‘yin yaratadi.</small></div><span class="admin-badge">ADMIN</span></div>
-                        <div class="command-row"><code>/start</code><div><b>Boshlash</b><small>Guruhda yig‘ilgan o‘yinni boshlaydi; shaxsiyda botni faollashtiradi.</small></div><span class="admin-badge">ADMIN</span></div>
-                        <div class="command-row"><code>/leave</code><div><b>O‘yindan chiqish</b><small>Start berilishidan oldin ro‘yxatdan chiqadi.</small></div></div>
-                        <div class="command-row"><code>/stop</code><div><b>O‘yinni to‘xtatish</b><small>Joriy o‘yinni xavfsiz yakunlaydi.</small></div><span class="admin-badge">ADMIN</span></div>
-                        <div class="command-row"><code>/tep</code><div><b>O‘yinchini chiqarish</b><small>Javob bermayotgan ishtirokchini xonadan chiqaradi.</small></div><span class="admin-badge">ADMIN</span></div>
+                        <div class="command-row"><code>/start</code><div><b>Botni faollashtirish / o‘yinni boshlash</b><small>Shaxsiy chatda botni ochadi; guruhda yig‘ilgan o‘yinni start qiladi.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/game</code><div><b>Oddiy o‘yin yaratish</b><small>Tanlangan premium rejimda ro‘yxat ochadi; standart ruxsat — guruh admini.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/ngame &lt;nik&gt;</code><div><b>Nik bilan o‘yin</b><small>10 belgigacha bo‘lgan maxsus nik bilan o‘yin yaratadi; <code>/game</code> ruxsatiga bo‘ysunadi.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/vsgame[2–6]</code><div><b>VS o‘yin yaratish</b><small>2–6 rangli jamoa formatini boshlaydi; <code>/game</code> ruxsatiga bo‘ysunadi.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/leave</code><div><b>Ro‘yxatdan chiqish</b><small>O‘yin startidan oldin ishtirokchilar safini tark etadi.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/stop</code><div><b>O‘yinni to‘xtatish</b><small>Faol yoki kutilayotgan o‘yinni yakunlaydi; amalda guruh yoki bot admini tasdig‘i talab qilinadi.</small></div><span class="perm-badge group">GURUH ADMIN</span></div>
+                        <div class="command-row"><code>/tep &lt;raqam&gt;</code><div><b>O‘yinchini chiqarish</b><small>Maxsus o‘yin raqami bo‘yicha ishtirokchini chiqaradi.</small></div><span class="perm-badge group">GURUH ADMIN</span></div>
+                        <div class="command-row"><code>/sozlamalar</code><div><b>Premium guruh sozlamalari</b><small>Rejim, rollar, vaqt, qurol, auto-start va buyruq ruxsatlarini shaxsiy chatda ochadi.</small></div><span class="perm-badge group">GURUH ADMIN</span></div>
+                        <div class="command-row"><code>/ginfo</code><div><b>Guruh hisobi</b><small>Jami o‘yin, olmos balansi, obuna va qarzdorlik holatini ko‘rsatadi.</small></div><span class="perm-badge user">GURUHDA</span></div>
+                        <div class="command-row"><code>/psend &lt;son&gt;</code><div><b>Guruh balansini to‘ldirish</b><small>Shaxsiy olmosdan guruh hisobiga o‘tkazadi va yetarli bo‘lsa obunani uzaytiradi.</small></div><span class="perm-badge user">GURUHDA</span></div>
                     </div>
                     <div class="command-panel" data-command-panel="profile">
-                        <div class="command-row"><code>/profile</code><div><b>Shaxsiy profil</b><small>Balans, o‘yin tarixi, rollar va yutuqlarni ko‘rsatadi.</small></div></div>
-                        <div class="command-row"><code>/top1</code><div><b>Kun reytingi</b><small>Bugungi eng kuchli o‘yinchilar.</small></div></div>
-                        <div class="command-row"><code>/top7</code><div><b>Hafta reytingi</b><small>Oxirgi 7 kun natijalari.</small></div></div>
-                        <div class="command-row"><code>/top30</code><div><b>Oy reytingi</b><small>Oxirgi 30 kun natijalari.</small></div></div>
-                        <div class="command-row"><code>/gtop</code><div><b>Guruh reytingi</b><small>Guruhlar kesimidagi faoliyat va natijalar.</small></div></div>
-                        <div class="command-row"><code>/boylar</code><div><b>Boy o‘yinchilar</b><small>Eng katta o‘yin balansiga ega profillar.</small></div></div>
+                        <div class="command-row"><code>/profile</code><div><b>Shaxsiy profil</b><small>Balans, statistika, inventar, faol rol, VIP, Para va Geroy menyusi.</small></div><span class="perm-badge user">SHAXSIY</span></div>
+                        <div class="command-row"><code>/begin</code><div><b>O‘yin tarixini tozalash</b><small>Shaxsiy chatda avvalgi GamePlayer tarixini o‘chiradi. Ehtiyotkorlik bilan ishlating.</small></div><span class="perm-badge warn">EHTIYOT</span></div>
+                        <div class="command-row"><code>/top1</code><div><b>Kunlik o‘yinchilar reytingi</b><small>Joriy kun natijalarini ko‘rsatadi.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/top7</code><div><b>Haftalik reyting</b><small>So‘nggi 7 kun bo‘yicha eng yaxshi o‘yinchilar.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/top30</code><div><b>Oylik reyting</b><small>So‘nggi 30 kun bo‘yicha eng yaxshi o‘yinchilar.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/gtop1</code><div><b>Kunlik global reyting</b><small>Bot bo‘yicha kunning kuchli o‘yinchilari.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/gtop7</code><div><b>Haftalik global reyting</b><small>Bot miqyosidagi 7 kunlik natijalar.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/gtop30</code><div><b>Oylik global reyting</b><small>Bot miqyosidagi 30 kunlik natijalar.</small></div><span class="perm-badge mixed">SOZLANADI</span></div>
+                        <div class="command-row"><code>/boylar</code><div><b>Eng boy o‘yinchilar</b><small>Profil balanslari bo‘yicha boylar jadvali.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/roles [rejim]</code><div><b>Rol tartibi</b><small>Barcha yoki ko‘rsatilgan rejim uchun o‘yinchi soniga bog‘liq rol konfiguratsiyasi.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/rolenames</code><div><b>28 rol nomi</b><small>Botdagi barcha asosiy rollarning ixcham ro‘yxati.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/rolemodes</code><div><b>Rejimlar bo‘yicha rollar</b><small>Inline tugmalar orqali rejim tanlab rol tartibini ko‘radi.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/roleinfo</code><div><b>Rol tizimi qo‘llanmasi</b><small>Majburiy, faol va tasodifiy rol taqsimoti qanday ishlashini tushuntiradi.</small></div><span class="perm-badge user">BARCHA</span></div>
                     </div>
-                    <div class="command-panel" data-command-panel="world">
-                        <div class="command-row"><code>/roles</code><div><b>Rollar ro‘yxati</b><small>Barcha rejimlardagi rol tartibini ko‘rsatadi.</small></div></div>
-                        <div class="command-row"><code>/rolemodes</code><div><b>Rejimlar menyusi</b><small>Rol konfiguratsiyasi uchun rejim tanlaydi.</small></div></div>
-                        <div class="command-row"><code>/sozlamalar</code><div><b>Guruh sozlamalari</b><small>Vaqt, rejim, rol va ruxsatlarni ochadi.</small></div><span class="admin-badge">ADMIN</span></div>
-                        <div class="command-row"><code>/para</code><div><b>Juftlik tizimi</b><small>Para takliflari va hamkorlik imkoniyatlari.</small></div></div>
-                        <div class="command-row"><code>/team</code><div><b>Jamoa boshqaruvi</b><small>Arena jamoasini yaratish va boshqarish.</small></div></div>
-                        <div class="command-row"><code>/myteam</code><div><b>Mening jamoam</b><small>A’zo bo‘lgan Arena jamoangiz holatini ko‘rsatadi.</small></div></div>
-                        <div class="command-row"><code>/myboost</code><div><b>VIP boost</b><small>Faol Ultra boost va qolgan muddatni tekshiradi.</small></div></div>
-                        <div class="command-row"><code>/geroyinfo</code><div><b>Geroy haqida</b><small>Geroy tizimi, holati va qobiliyatlarini ochadi.</small></div></div>
+                    <div class="command-panel" data-command-panel="economy">
+                        <div class="command-row"><code>/money &lt;son&gt;</code><div><b>Dollar o‘tkazish</b><small>Guruhda foydalanuvchi xabariga reply qilib dollar yuboradi.</small></div><span class="perm-badge user">GURUHDA</span></div>
+                        <div class="command-row"><code>/give &lt;son&gt;</code><div><b>Olmos o‘tkazish</b><small>Reply qilingan foydalanuvchiga olmos yuboradi.</small></div><span class="perm-badge user">GURUHDA</span></div>
+                        <div class="command-row"><code>/sgive &lt;id&gt; &lt;son&gt;</code><div><b>Yashirin olmos o‘tkazmasi</b><small>Telegram ID bo‘yicha olmos yuboradi.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/xcoin &lt;son&gt;</code><div><b>XCoin o‘tkazish</b><small>Reply qilingan foydalanuvchiga XCoin yuboradi.</small></div><span class="perm-badge user">GURUHDA</span></div>
+                        <div class="command-row"><code>/send &lt;son&gt;</code><div><b>Umumiy olmos sovg‘asi</b><small>Guruhda bosib olinadigan olmos giveaway yaratadi.</small></div><span class="perm-badge user">GURUHDA</span></div>
+                        <div class="command-row"><code>/gsend &lt;son&gt;</code><div><b>O‘yinchilar uchun giveaway</b><small>Faqat faol o‘yin ishtirokchilari oladigan olmos sovg‘asi.</small></div><span class="perm-badge user">GURUHDA</span></div>
+                        <div class="command-row"><code>/change &lt;son&gt;</code><div><b>Almashuv giveaway</b><small>Belgilangan olmos bilan cheklangan qatnashchi almashuvini yaratadi.</small></div><span class="perm-badge user">GURUHDA</span></div>
+                        <div class="command-row"><code>/ghimoya [son]</code><div><b>Oddiy himoya sovg‘asi</b><small>Guruhga himoya itemlarini tarqatadi.</small></div><span class="perm-badge user">BALANS</span></div>
+                        <div class="command-row"><code>/gqotil [son]</code><div><b>Qotildan himoya</b><small>Qotil hujumidan himoya itemlari giveaway’i.</small></div><span class="perm-badge user">BALANS</span></div>
+                        <div class="command-row"><code>/govoz [son]</code><div><b>Ovozdan himoya</b><small>Kunduzgi osishdan himoya itemlarini tarqatadi.</small></div><span class="perm-badge user">BALANS</span></div>
+                        <div class="command-row"><code>/gdori [son]</code><div><b>Doridan himoya</b><small>Uyqu dorisi ta’siridan himoya itemlari giveaway’i.</small></div><span class="perm-badge user">BALANS</span></div>
+                        <div class="command-row"><code>/gslip [son]</code><div><b>Sirpanishdan himoya</b><small>Maxsus sirpanish hodisasidan himoya tarqatadi.</small></div><span class="perm-badge user">BALANS</span></div>
+                        <div class="command-row"><code>/gmiltiq [son]</code><div><b>Miltiq sovg‘asi</b><small>Guruhga miltiq itemlarini giveaway qiladi.</small></div><span class="perm-badge user">BALANS</span></div>
+                        <div class="command-row"><code>/ggeroy [son]</code><div><b>Geroy himoyasi</b><small>Geroy qalqoni itemlarini tarqatadi.</small></div><span class="perm-badge user">BALANS</span></div>
+                        <div class="command-row"><code>Shop menyusi</code><div><b>Dollar, olmos, Star va faol rollar</b><small><code>/profile</code> ichidagi tugmalar orqali xarid qilinadi; olmos do‘koni uchun @Shirinbayev_suxrob.</small></div><span class="perm-badge user">PROFIL</span></div>
+                    </div>
+                    <div class="command-panel" data-command-panel="special">
+                        <div class="command-row"><code>/para</code><div><b>Para taklifi</b><small>Foydalanuvchi xabariga reply qilib juftlik taklifini yuboradi.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/mypara</code><div><b>Paralarim</b><small>Asosiy Para, barcha sheriklar va VIP limitini ko‘rsatadi.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/dpara [id]</code><div><b>Parani bekor qilish</b><small>Bitta yoki ko‘rsatilgan sherik bilan juftlikni o‘chiradi.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/boost</code><div><b>Guruhga VIP Ultra boost</b><small>VIP Ultra muddati bilan guruh premium obunasini faollashtiradi.</small></div><span class="perm-badge vip">VIP ULTRA</span></div>
+                        <div class="command-row"><code>/myboost</code><div><b>Boost holati</b><small>Shaxsiy chatda faol guruh va ko‘chirish sanasini ko‘rsatadi.</small></div><span class="perm-badge vip">VIP ULTRA</span></div>
+                        <div class="command-row"><code>/geroyinfo</code><div><b>Geroy ma’lumoti</b><small>Geroy darajasi, patron, qalqon, asosiy Geroy va bozor menyusini ochadi.</small></div><span class="perm-badge user">BARCHA</span></div>
+                        <div class="command-row"><code>/tgeroy [id]</code><div><b>Geroy o‘tkazish</b><small>Reply orqali asosiy yoki ID bilan tanlangan Geroyni boshqa foydalanuvchiga beradi.</small></div><span class="perm-badge user">PREMIUM</span></div>
+                    </div>
+                    <div class="command-panel admin-panel" data-command-panel="botadmin">
+                        <div class="admin-warning"><span>🔐</span><p>Quyidagi komandalar <b>ADMINS</b> ro‘yxatidagi bot operatorlari uchun. Guruh admini bo‘lish bu buyruqlarga ruxsat bermaydi.</p></div>
+                        <div class="command-row"><code>/msg</code><div><b>Global xabar tarqatish</b><small>Broadcast holatini boshlaydi; <code>/cancel</code> bekor qiladi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/cancel</code><div><b>Tarqatishni bekor qilish</b><small>Faol broadcast jarayonidan xavfsiz chiqadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/gblock</code><div><b>Guruhni bloklash</b><small>Joriy guruhda bot o‘yinini bloklaydi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/ungblock</code><div><b>Guruh blokini ochish</b><small>Bloklangan guruhni qayta faollashtiradi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/block</code><div><b>Foydalanuvchini bloklash</b><small>Reply yoki ID orqali foydalanuvchini bloklaydi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/unblock</code><div><b>Foydalanuvchi blokini ochish</b><small>Bloklangan profilga kirishni qaytaradi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/blocks</code><div><b>Bloklanganlar</b><small>Bloklangan foydalanuvchilar ro‘yxati.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/bust</code><div><b>Profil balansini bankrot qilish</b><small>Reply yoki ID orqali foydalanuvchi balansiga servis amali.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/gbust</code><div><b>Guruh balansini tozalash</b><small>Joriy yoki ko‘rsatilgan guruh hisobiga servis amali.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/pchange</code><div><b>Profilni o‘zgartirish</b><small>Operator uchun profil ma’lumotlari servis komandasi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/checkuser</code><div><b>Foydalanuvchini tekshirish</b><small>Bot bazasida profil mavjudligini tekshiradi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/you &lt;id&gt;</code><div><b>Balans auditi</b><small>Dollar, olmos va blok holatini ko‘rsatadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/zapravka1</code><div><b>Olmos servis amali</b><small>Operator uchun olmos to‘ldirish/boshqarish komandasi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/zapravka7</code><div><b>Dollar servis amali</b><small>Operator uchun dollar to‘ldirish/boshqarish komandasi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/vips</code><div><b>VIP foydalanuvchilar</b><small>VIP profil va muddatlar ro‘yxati.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/boosts</code><div><b>Faol VIP boostlar</b><small>Guruhlarga berilgan Ultra boostlarni ko‘rsatadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/stats</code><div><b>Bozor statistikasi</b><small>Iqtisod va marketning operator statistikasi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/eboylar</code><div><b>Boylar Excel eksporti</b><small>Global balans reytingini fayl ko‘rinishida chiqaradi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/gboylar</code><div><b>Guruh boylari</b><small>Joriy chatdagi eng boy profillarni ko‘rsatadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/checkgaming</code><div><b>Faol o‘yin guruhlarini tekshirish</b><small>Foydalanuvchining gaming holatini audit qiladi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/stopgames</code><div><b>Barcha o‘yinlarni to‘xtatish</b><small>Global favqulodda to‘xtatish komandasi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/id</code><div><b>Chat ID</b><small>Joriy chatning Telegram identifikatorini ko‘rsatadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/groups</code><div><b>Guruhlar ro‘yxati</b><small>Bot ulangan guruhlarni sahifalab ko‘rsatadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/active</code><div><b>Faol o‘yin qidirish</b><small>Game ID yoki chat bo‘yicha joriy o‘yinni topadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/tchat</code><div><b>Guruhlar reytingi</b><small>Standart chat statistikasi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/tchat1</code><div><b>Kunlik chat reytingi</b><small>Bir kunlik guruh faolligi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/tchat7</code><div><b>Haftalik chat reytingi</b><small>7 kunlik guruh faolligi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/tchat30</code><div><b>Oylik chat reytingi</b><small>30 kunlik guruh faolligi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/tchats</code><div><b>Batafsil chat statistikasi</b><small>Kengaytirilgan guruhlar hisoboti.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/price</code><div><b>XCoin narxini o‘zgartirish</b><small>Global market narxini yangilaydi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/subprice</code><div><b>Obuna narxini o‘zgartirish</b><small>Guruh premium obunasi konfiguratsiyasini yangilaydi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/geroys</code><div><b>Geroylar ro‘yxati</b><small>Barcha foydalanuvchi Geroylarini ko‘rsatadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/geroy</code><div><b>Geroy berish</b><small>Reply qilingan foydalanuvchiga ball bilan Geroy yaratadi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/rgeroy</code><div><b>Geroyni olib tashlash</b><small>Reply yoki ID bo‘yicha Geroyni o‘chiradi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/rgm</code><div><b>Geroy market e’lonini o‘chirish</b><small>Bozordagi Geroy pozitsiyasini servis orqali olib tashlaydi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/gmstats</code><div><b>Geroy market statistikasi</b><small>Jami, sotilgan va faol e’lonlar soni.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/gstatus</code><div><b>Geroy statuslari</b><small>Geroy status katalogini boshqarish menyusi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/vstatus</code><div><b>VIP statuslari</b><small>VIP status katalogini boshqarish menyusi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
+                        <div class="command-row"><code>/error</code><div><b>Xatolik logi</b><small>Server error.log faylini operatorga yuboradi.</small></div><span class="perm-badge bot">BOT ADMIN</span></div>
                     </div>
                 </div>
             </div>
@@ -210,9 +309,30 @@
 
         <section class="section economy-section">
             <div class="economy-card reveal">
-                <div class="economy-copy"><span class="section-kicker light-kicker">O‘yindan tashqarida ham o‘yin</span><h2>Profilingiz o‘sadi.<br>Obro‘yingiz ham.</h2><p>G‘alabalar reyting ballarini beradi. Dollar, olmos va XCoin orqali rollar, himoyalar, geroylar va maxsus imkoniyatlarni oching.</p><div class="economy-pills"><span>💵 Dollar</span><span>💎 Olmos</span><span>🪙 XCoin</span><span>⚜️ Geroy</span></div><a class="text-link" href="https://t.me/Bloodymafiarobot" target="_blank" rel="noopener">Profilimni ko‘rish <svg><use href="#i-arrow"/></svg></a></div>
-                <div class="wallet-stage" aria-hidden="true"><div class="wallet-card wallet-back"><span>XC</span><b>2 480</b></div><div class="wallet-card wallet-front"><span class="wallet-logo">BM</span><small>PLAYER BALANCE</small><b>12 750 <i>💵</i></b><div class="card-chip"></div></div><div class="floating-gem gem-a">◆</div><div class="floating-gem gem-b">◆</div><div class="floating-coin">X</div></div>
+                <div class="economy-copy"><span class="section-kicker light-kicker">Premium ekotizim</span><h2>O‘yin tugaydi.<br>Rivojlanish davom etadi.</h2><p>G‘alaba va faollik profilingizni boyitadi. Dollar, olmos va XCoin orqali faol rollar, himoyalar va sovg‘alar bilan o‘z strategiyangizni quring. Geroyingizni kuchaytiring yoki marketda boshqa o‘yinchiga soting.</p><div class="economy-pills"><span>💵 Dollar</span><span>💎 Olmos</span><span>🪙 XCoin</span><span>⚜️ Geroy</span><span>♛ VIP</span></div><a class="text-link" href="https://t.me/bloodymafiauzbot" target="_blank" rel="noopener">Botda profilni ochish <svg><use href="#i-arrow"/></svg></a></div>
+                <figure class="economy-image"><img src="{% static 'main/images/premium-economy.png' %}" alt="BloodyMafia premium iqtisodi: Geroy, qalqon, olmos va XCoin" loading="lazy"></figure>
             </div>
+            <div class="ecosystem-grid">
+                <article class="reveal"><span>💵</span><h3>Dollar</h3><p>Himoya, sirpanish va boshqa itemlar uchun kundalik o‘yin valyutasi.</p></article>
+                <article class="reveal delay-1"><span>💎</span><h3>Olmos</h3><p>Faol rollar, Geroy rivoji, guruh obunasi va premium xaridlarning asosiy birligi.</p></article>
+                <article class="reveal delay-2"><span>🪙</span><h3>XCoin</h3><p>Alohida hamyon va foydalanuvchilar orasida komissiyali o‘tkazma tizimi.</p></article>
+                <article class="reveal"><span>🛡</span><h3>Himoyalar</h3><p>Qotil, ovoz, dori, sirpanish va oddiy himoya itemlari profil inventarida saqlanadi.</p></article>
+                <article class="reveal delay-1"><span>⚜️</span><h3>Geroy va market</h3><p>Ball bilan daraja oshiring, patron va qalqon oling, nom bering, asosiy Geroyni tanlang.</p></article>
+                <article class="reveal delay-2"><span>♛</span><h3>VIP Plus / Pro / Ultra</h3><p>VIP daraja Para limitlari, komissiya va Ultra guruh boosti kabi imtiyozlarni ochadi.</p></article>
+            </div>
+        </section>
+
+        <section class="section subscription-section" id="obuna">
+            <div class="subscription-shell reveal">
+                <div class="subscription-copy"><span class="section-kicker">Guruh premium obunasi</span><h2>Bloody’ning barcha imkoniyatlarini guruhda oching</h2><p>Premium botda o‘yin boshlash uchun guruh obunasi kerak. Guruh balansiga olmos tushgach, yetarli miqdor avtomatik hisobdan yechilib, obuna muddati uzayadi.</p><div class="subscription-actions"><a class="button button-primary" href="https://t.me/Shirinbayev_suxrob" target="_blank" rel="noopener">Olmos do‘koni <svg><use href="#i-arrow"/></svg></a><a class="support-link" href="https://t.me/Shirinbayev_suxrob" target="_blank" rel="noopener">Yordam olish ↗</a></div></div>
+                <div class="subscription-steps">
+                    <article><span>01</span><div><b>Olmos oling</b><p>@Shirinbayev_suxrob orqali balansni to‘ldiring.</p></div></article>
+                    <article><span>02</span><div><b>Guruhga o‘tkazing</b><p>Guruhda <code>/psend &lt;son&gt;</code> buyrug‘ini yuboring.</p></div></article>
+                    <article><span>03</span><div><b>Avtomatik faollashadi</b><p>Yetarli balans yig‘ilganda bot obuna muddatini qo‘shadi.</p></div></article>
+                    <article><span>04</span><div><b>Holatni kuzating</b><p><code>/ginfo</code> yoki guruh web-kabinetida muddat va qarzdorlikni ko‘ring.</p></div></article>
+                </div>
+            </div>
+            <div class="grace-note reveal"><span>30</span><div><b>30 kungacha qarzdorlik hisobi</b><p>Avval obuna olgan guruh muddati tugasa, qarz kunlari hisoblanadi. Keyingi to‘lov avval shu qarzni yopadi; 30 kun chegarasidan so‘ng o‘yin to‘xtaydi. Tekin alternativa: <a href="https://t.me/Bloodymafiarobot" target="_blank" rel="noopener">@Bloodymafiarobot</a>.</p></div></div>
         </section>
 
         <section class="section faq-section" id="savollar">
@@ -222,18 +342,19 @@
                 <details class="reveal"><summary>Nega bot menga rol yubormadi?<span>+</span></summary><p>Bot bilan shaxsiy chatni ochib <code>/start</code> bosing, keyin guruhdagi o‘yinga qayta qo‘shiling. Telegram botlari foydalanuvchi birinchi yozmaguncha shaxsiy xabar yubora olmaydi.</p></details>
                 <details class="reveal"><summary>Rejim va rollarni kim o‘zgartira oladi?<span>+</span></summary><p>Guruh admini <code>/sozlamalar</code> orqali yoki guruh egasi web-kabinetidan rejim, rollar, vaqtlar va buyruq ruxsatlarini boshqaradi.</p></details>
                 <details class="reveal"><summary>O‘yin qanday tugaydi?<span>+</span></summary><p>Tinch jamoa barcha yovuz rollarni topganda, mafia son jihatdan ustunlashganda yoki Zombi, Para, Suidsid kabi maxsus rol o‘z g‘alaba shartiga erishganda bot natijani e’lon qiladi.</p></details>
-                <details class="reveal"><summary>Bot bepulmi?<span>+</span></summary><p>Bepul bot asosiy imkoniyatlarni beradi. Premium va guruh obunasi qo‘shimcha rejimlar, sozlamalar hamda rivojlangan imkoniyatlarni ochishi mumkin.</p></details>
+                <details class="reveal"><summary>Bloody premium bot bepulmi?<span>+</span></summary><p>Yo‘q. <b>@bloodymafiauzbot</b> guruh obunasi asosida ishlaydi va barcha premium rejimlar hamda tizimlarni beradi. Classic va Baku bilan bepul o‘ynash uchun alohida <a href="https://t.me/Bloodymafiarobot" target="_blank" rel="noopener">@Bloodymafiarobot</a> mavjud.</p></details>
+                <details class="reveal"><summary>Olmos yoki texnik yordamni qayerdan olaman?<span>+</span></summary><p>Olmos do‘koni va qo‘llab-quvvatlash: <a href="https://t.me/Shirinbayev_suxrob" target="_blank" rel="noopener">@Shirinbayev_suxrob</a>. Bot yangiliklari: <a href="https://t.me/bloodymafiabotnews" target="_blank" rel="noopener">@bloodymafiabotnews</a>.</p></details>
             </div>
         </section>
 
         <section class="final-cta">
             <div class="cta-noise"></div><span class="cta-card-shape one">♠</span><span class="cta-card-shape two">♦</span>
-            <div class="final-copy reveal"><span class="section-kicker light-kicker">Keyingi tun sizniki</span><h2>Shaharda kimga<br>ishonish mumkin?</h2><p>Botni guruhingizga qo‘shing, do‘stlaringizni chaqiring va birinchi o‘yinni bugun boshlang.</p><a class="button button-light" href="https://t.me/Bloodymafiarobot?startgroup=true" target="_blank" rel="noopener"><span class="telegram-mark">➤</span> Telegramda boshlash <svg><use href="#i-arrow"/></svg></a></div>
+            <div class="final-copy reveal"><span class="section-kicker light-kicker">Keyingi tun sizniki</span><h2>Shaharda kimga<br>ishonish mumkin?</h2><p>Premium botni guruhingizga qo‘shing, obunani faollashtiring va birinchi Bloody o‘yinini bugun boshlang.</p><a class="button button-light" href="https://t.me/bloodymafiauzbot?startgroup=true" target="_blank" rel="noopener"><span class="telegram-mark">➤</span> Telegramda boshlash <svg><use href="#i-arrow"/></svg></a></div>
         </section>
     </main>
 
     <footer>
-        <div class="footer-top"><a class="brand footer-brand" href="#top"><span class="brand-mark"><span>BM</span></span><span class="brand-copy"><b>BloodyMafia</b><small>Har tun — yangi hikoya</small></span></a><div class="footer-links"><div><b>Qo‘llanma</b><a href="#qanday">Qanday o‘ynaladi</a><a href="#rejimlar">Rejimlar</a><a href="#rollar">Rollar</a></div><div><b>Yordam</b><a href="#buyruqlar">Buyruqlar</a><a href="#savollar">Savollar</a><a href="https://t.me/xusanov_kibr" target="_blank" rel="noopener">Bog‘lanish</a></div><div><b>Hamjamiyat</b><a href="https://t.me/UniversalMafiaOfficial" target="_blank" rel="noopener">Rasmiy kanal</a><a href="https://t.me/Bloodymafiarole" target="_blank" rel="noopener">Rollar kanali</a><a href="{% url 'owner_login' %}">Guruh kabineti</a></div></div></div>
+        <div class="footer-top"><a class="brand footer-brand" href="#top"><span class="brand-mark"><span>BM</span></span><span class="brand-copy"><b>BloodyMafia</b><small>Premium Telegram game</small></span></a><div class="footer-links"><div><b>Qo‘llanma</b><a href="#premium">Premium imkoniyatlar</a><a href="#rejimlar">10 ta rejim</a><a href="#rollar">Rollar</a></div><div><b>Yordam</b><a href="#buyruqlar">Barcha buyruqlar</a><a href="#obuna">Obuna</a><a href="https://t.me/Shirinbayev_suxrob" target="_blank" rel="noopener">@Shirinbayev_suxrob</a></div><div><b>Hamjamiyat</b><a href="https://t.me/bloodymafiauzbot" target="_blank" rel="noopener">Premium bot</a><a href="https://t.me/bloodymafiabotnews" target="_blank" rel="noopener">Yangiliklar kanali</a><a href="{% url 'owner_login' %}">Guruh kabineti</a></div></div></div>
         <div class="footer-bottom"><span>© {% now "Y" %} BloodyMafia. Barcha huquqlar himoyalangan.</span><span>Telegram uchun yaratilgan ijtimoiy deduksiya o‘yini.</span></div>
     </footer>
 
