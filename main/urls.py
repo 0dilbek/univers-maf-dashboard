@@ -5,6 +5,7 @@ from . import views
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('owner/login/', views.owner_login, name='owner_login'),
     path('owner/', views.owner_dashboard, name='owner_dashboard'),
     path('owner/logout/', views.owner_logout, name='owner_logout'),
     path('group/<uuid:token>/', views.group_stats, name='group_stats'),

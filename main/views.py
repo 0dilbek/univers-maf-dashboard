@@ -68,6 +68,10 @@ def _active_owner_from_session(request):
 
 
 def index(request):
+    return render(request, 'main/index.html')
+
+
+def owner_login(request):
     owner = _active_owner_from_session(request)
     if owner:
         return redirect('owner_dashboard')
@@ -82,7 +86,7 @@ def index(request):
             return redirect('owner_dashboard')
         error = "Login yoki parol noto'g'ri."
 
-    return render(request, 'main/index.html', {'error': error})
+    return render(request, 'main/owner_login.html', {'error': error})
 
 
 def generate_group_link(request):
@@ -377,13 +381,13 @@ def group_stats(request, token):
 def owner_dashboard(request):
     owner = _active_owner_from_session(request)
     if not owner:
-        return redirect('index')
+        return redirect('owner_login')
     return _render_group_dashboard(request, owner.chat, owner_access=True)
 
 
 def owner_logout(request):
     request.session.pop('group_owner_id', None)
-    return redirect('index')
+    return redirect('owner_login')
 
 
 def user_profile(request, token):
