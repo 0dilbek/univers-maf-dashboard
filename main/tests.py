@@ -11,7 +11,11 @@ class PublicLandingTests(TestCase):
         self.assertContains(response, '28 rol + geroy')
         self.assertContains(response, 'https://t.me/bloodymafiauzbot?startgroup=true')
         self.assertContains(response, '@bloodymafiabotnews')
-        self.assertContains(response, '/cancel')
+        self.assertNotContains(response, '/cancel')
+        self.assertNotContains(response, '/gtop')
+        self.assertNotContains(response, '/boylar')
+        self.assertNotContains(response, 'data-command-panel="botadmin"')
+        self.assertContains(response, 'class="mobile-cta"')
         self.assertContains(response, 'premium-modes.png')
         self.assertNotContains(response, '/team')
 

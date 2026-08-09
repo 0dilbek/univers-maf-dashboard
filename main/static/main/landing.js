@@ -7,18 +7,36 @@
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });
 
+    const setMenuState = (isOpen) => {
+        mobilePanel?.classList.toggle('open', isOpen);
+        document.body.classList.toggle('menu-open', isOpen);
+        mobilePanel?.setAttribute('aria-hidden', String(!isOpen));
+        menuButton?.setAttribute('aria-expanded', String(isOpen));
+        menuButton?.setAttribute('aria-label', isOpen ? 'Menyuni yopish' : 'Menyuni ochish');
+        menuButton?.querySelector('use')?.setAttribute('href', isOpen ? '#i-close' : '#i-menu');
+    };
+
     menuButton?.addEventListener('click', () => {
-        const isOpen = mobilePanel.classList.toggle('open');
-        menuButton.setAttribute('aria-expanded', String(isOpen));
-        menuButton.setAttribute('aria-label', isOpen ? 'Menyuni yopish' : 'Menyuni ochish');
-        menuButton.querySelector('use')?.setAttribute('href', isOpen ? '#i-close' : '#i-menu');
+        setMenuState(!mobilePanel?.classList.contains('open'));
     });
 
     mobilePanel?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-        mobilePanel.classList.remove('open');
-        menuButton?.setAttribute('aria-expanded', 'false');
-        menuButton?.querySelector('use')?.setAttribute('href', '#i-menu');
+        setMenuState(false);
     }));
+
+    document.addEventListener('click', (event) => {
+        if (!mobilePanel?.classList.contains('open')) return;
+        if (mobilePanel.contains(event.target) || menuButton?.contains(event.target)) return;
+        setMenuState(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenuState(false);
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 1080) setMenuState(false);
+    }, { passive: true });
 
     const revealItems = document.querySelectorAll('.reveal');
     const revealObserver = new IntersectionObserver((entries, observer) => {
