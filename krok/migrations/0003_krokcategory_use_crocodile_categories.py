@@ -13,12 +13,14 @@ CREATE TABLE IF NOT EXISTS crocodile_categories (
     created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
-INSERT INTO crocodile_categories (slug, display_name, emoji, "order", is_active, is_special) VALUES
-    ('oddiy',   'Oddiy so''zlar',    '📝', 1,  TRUE, FALSE),
-    ('kino',    'Kino va multfilm', '🎬', 2,  TRUE, FALSE),
-    ('tarixiy', 'Tarixiy shaxslar','🏛️', 3,  TRUE, FALSE),
-    ('musiqa',  'Musiqa',           '🎵', 4,  TRUE, FALSE),
-    ('aralash', 'Aralash (barcha)', '🎲', 99, TRUE, TRUE)
+INSERT INTO crocodile_categories (
+    slug, display_name, emoji, "order", is_active, is_special, created_at
+) VALUES
+    ('oddiy',   'Oddiy so''zlar',    '📝', 1,  TRUE, FALSE, NOW()),
+    ('kino',    'Kino va multfilm', '🎬', 2,  TRUE, FALSE, NOW()),
+    ('tarixiy', 'Tarixiy shaxslar','🏛️', 3,  TRUE, FALSE, NOW()),
+    ('musiqa',  'Musiqa',           '🎵', 4,  TRUE, FALSE, NOW()),
+    ('aralash', 'Aralash (barcha)', '🎲', 99, TRUE, TRUE, NOW())
 ON CONFLICT (slug) DO NOTHING;
 """
 
