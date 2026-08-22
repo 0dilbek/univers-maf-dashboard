@@ -1,9 +1,9 @@
 from django.urls import path
-
 from . import views
 
-
 urlpatterns = [
+    path('login/', views.login_view, name='krok_login'),
+    path('logout/', views.logout_view, name='krok_logout'),
     path('', views.categories, name='krok_categories'),
     path('categories/<int:pk>/edit/', views.category_edit, name='krok_category_edit'),
     path('categories/<int:pk>/delete/', views.category_delete, name='krok_category_delete'),

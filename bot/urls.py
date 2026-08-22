@@ -33,4 +33,8 @@ urlpatterns = [
     path('sales/', views.sales_analytics, name='sales'),
     path('sales/edit/<int:price_id>/', views.edit_transfer_price, name='edit_transfer_price'),
     path('sales/cancel/<int:price_id>/', views.cancel_transfer_price, name='cancel_transfer_price'),
+    path('krok-admins/', views.krok_admins_list, name='krok_admins'),
+    path('krok-admins/<int:pk>/edit/', views.krok_admin_edit, name='krok_admin_edit'),
+    path('krok-admins/<int:pk>/delete/', views.krok_admin_delete, name='krok_admin_delete'),
+    path('krok-admins/<int:pk>/', views.krok_admin_detail, name='krok_admin_detail'),
 ]

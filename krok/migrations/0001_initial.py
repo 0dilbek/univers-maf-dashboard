@@ -5,27 +5,24 @@ class Migration(migrations.Migration):
     initial = True
     dependencies = []
     operations = [
-        migrations.SeparateDatabaseAndState(
-            state_operations=[
-                migrations.CreateModel(
-                    name='KrokCategory',
-                    fields=[
-                        ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                        ('name', models.CharField(db_column='slug', max_length=64, unique=True)),
-                        ('display_name', models.CharField(max_length=128)),
-                        ('emoji', models.CharField(default='📝', max_length=8)),
-                        ('order', models.IntegerField(default=0)),
-                        ('is_active', models.BooleanField(default=True)),
-                        ('is_special', models.BooleanField(default=False)),
-                        ('created_at', models.DateTimeField(auto_now_add=True)),
-                    ],
-                    options={
-                        'db_table': 'crocodile_categories',
-                        'managed': False,
-                        'ordering': ['order', 'name'],
-                    },
-                ),
+        migrations.CreateModel(
+            name='KrokAdminUser',
+            fields=[
+                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('username', models.CharField(max_length=150, unique=True)),
+                ('password', models.CharField(max_length=256)),
+                ('is_active', models.BooleanField(default=True)),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
             ],
-            database_operations=[],
+            options={'db_table': 'krok_admin_users'},
+        ),
+        migrations.CreateModel(
+            name='KrokCategory',
+            fields=[
+                ('id', models.AutoField(primary_key=True, serialize=False)),
+                ('name', models.CharField(max_length=128, unique=True)),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+            ],
+            options={'db_table': 'krok_categories'},
         ),
     ]

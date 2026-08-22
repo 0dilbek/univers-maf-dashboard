@@ -1,0 +1,221 @@
+{% extends 'bot/base.html' %}
+{% block title %}{{ krok_admin.username }} — Krok Admin{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-panel">
+    <a href="{% url 'krok_admins' %}"><i class="bi bi-person-gear me-1"></i>Krok Adminlar</a>
+    <i class="bi bi-chevron-right" style="font-size:0.7rem"></i>
+    <span class="current">{{ krok_admin.username }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="tg-card h-100">
+            <div class="tg-card-header">
+                <div class="title"><i class="bi bi-person-circle"></i> Admin ma'lumotlari</div>
+            </div>
+            <div class="panel-card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="admin-avatar-lg">{{ krok_admin.username|first|upper }}</div>
+                    <div>
+                        <div style="font-size:1.05rem;font-weight:700">{{ krok_admin.username }}</div>
+                        <div class="mt-1">
+                            {% if krok_admin.is_active %}<span class="tg-on">Faol</span>{% else %}<span class="tg-off">Nofaol</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3 p-2 rounded" style="background:var(--surface-2);border:1px solid var(--border)">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <span class="text-muted-cell" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em">Haftalik faollik</span>
+                        {% if is_active_this_week %}
+                        <span class="activity-badge--ok">Shu hafta faol</span>
+                        {% elif last_activity %}
+                        <span class="activity-badge--stale">Eski</span>
+                        {% else %}
+                        <span class="activity-badge--none">Harakat yo'q</span>
+                        {% endif %}
+                    </div>
+                    <div style="font-size:0.8rem;color:var(--text-muted)">
+                        Hafta boshlanishi: <strong style="color:var(--text)">{{ week_start|date:"d.m.Y H:i" }}</strong>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <div class="info-row">
+                        <i class="bi bi-activity"></i>
+                        <span class="label">Oxirgi faollik:</span>
+                        <span class="value">
+                            {% if last_activity %}{{ last_activity|date:"d.m.Y H:i" }}{% else %}—{% endif %}
+                        </span>
+                    </div>
+                    {% if last_action %}
+                    <div class="info-row">
+                        <i class="bi bi-lightning"></i>
+                        <span class="label">Oxirgi harakat:</span>
+                        <span class="value">{{ last_action_label }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="info-row">
+                        <i class="bi bi-calendar-plus"></i>
+                        <span class="label">Yaratilgan:</span>
+                        <span class="value">{{ krok_admin.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span class="label">Oxirgi kirish:</span>
+                        <span class="value">{% if krok_admin.last_login %}{{ krok_admin.last_login|date:"d.m.Y H:i" }}{% else %}—{% endif %}</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="bi bi-clock-history"></i>
+                        <span class="label">Jami harakatlar:</span>
+                        <span class="value" style="color:var(--gold)">{{ total_actions }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action type stats -->
+    <div class="col-12 col-md-8">
+        <div class="tg-card h-100">
+            <div class="tg-card-header">
+                <div class="title"><i class="bi bi-bar-chart"></i> Harakat turlari</div>
+            </div>
+            <div class="panel-card-body">
+                {% if action_types %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for atype, alabel in action_types %}
+                    <a href="?action={{ atype }}" class="action-chip {% if action_filter == atype %}active{% endif %}">
+                        {% if atype == 'login' %}<i class="bi bi-box-arrow-in-right" style="color:#27ae60"></i>
+                        {% elif atype == 'logout' %}<i class="bi bi-box-arrow-left" style="color:#708499"></i>
+                        {% elif atype == 'create_category' or atype == 'create_word' %}<i class="bi bi-plus-circle" style="color:#4dbe68"></i>
+                        {% elif atype == 'edit_category' or atype == 'edit_word' %}<i class="bi bi-pencil" style="color:#f5a623"></i>
+                        {% elif atype == 'delete_category' or atype == 'delete_word' %}<i class="bi bi-trash" style="color:#f44336"></i>
+                        {% endif %}
+                        {{ alabel }}
+                    </a>
+                    {% endfor %}
+                    {% if action_filter %}
+                    <a href="?" class="action-chip"><i class="bi bi-x-circle"></i> Barcha</a>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div style="text-align:center;padding:20px;color:#708499;font-size:0.875rem">
+                    <i class="bi bi-inbox" style="font-size:1.5rem;display:block;margin-bottom:6px"></i>
+                    Hali hech qanday harakat yo'q
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action logs table -->
+<div class="tg-card">
+    <div class="tg-card-header">
+        <div class="title">
+            <i class="bi bi-clock-history"></i>
+            {% if action_filter %}
+                "{{ action_filter }}" harakatlari
+            {% else %}
+                Barcha harakatlar tarixi
+            {% endif %}
+        </div>
+        <span style="font-size:0.8rem;color:#708499">{{ logs.paginator.count }} ta yozuv</span>
+    </div>
+    <div class="tg-table-wrap">
+        <table class="tg-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Harakat</th>
+                    <th>Tafsilot</th>
+                    <th>IP manzil</th>
+                    <th>Vaqt</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td style="color:#708499;font-size:0.82rem">{{ logs.start_index|add:forloop.counter0 }}</td>
+                    <td>
+                        {% if log.action == 'login' %}
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:#1a3d2a;color:#4dbe68;font-size:0.78rem;font-weight:600">
+                            <i class="bi bi-box-arrow-in-right"></i> Kirish
+                        </span>
+                        {% elif log.action == 'logout' %}
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:#252525;color:#708499;font-size:0.78rem;font-weight:600">
+                            <i class="bi bi-box-arrow-left"></i> Chiqish
+                        </span>
+                        {% elif log.action == 'create_category' %}
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:#162a3d;color:#71bafa;font-size:0.78rem;font-weight:600">
+                            <i class="bi bi-folder-plus"></i> Kat. qo'shdi
+                        </span>
+                        {% elif log.action == 'edit_category' %}
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:#3d2f0f;color:#f5a623;font-size:0.78rem;font-weight:600">
+                            <i class="bi bi-folder-check"></i> Kat. tahrirladi
+                        </span>
+                        {% elif log.action == 'delete_category' %}
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:#3d1212;color:#f44336;font-size:0.78rem;font-weight:600">
+                            <i class="bi bi-folder-x"></i> Kat. o'chirdi
+                        </span>
+                        {% elif log.action == 'create_word' %}
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:#1a3d2a;color:#4dbe68;font-size:0.78rem;font-weight:600">
+                            <i class="bi bi-plus-circle"></i> So'z qo'shdi
+                        </span>
+                        {% elif log.action == 'edit_word' %}
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:#3d2f0f;color:#f5a623;font-size:0.78rem;font-weight:600">
+                            <i class="bi bi-pencil"></i> So'z tahrirladi
+                        </span>
+                        {% elif log.action == 'delete_word' %}
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:#3d1212;color:#f44336;font-size:0.78rem;font-weight:600">
+                            <i class="bi bi-trash"></i> So'z o'chirdi
+                        </span>
+                        {% else %}
+                        <span style="color:#708499;font-size:0.82rem">{{ log.action }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="color:#d0d9e3;font-size:0.875rem;max-width:280px">
+                        {% if log.detail %}<code style="word-break:break-word">{{ log.detail }}</code>{% else %}<span style="color:#708499">—</span>{% endif %}
+                    </td>
+                    <td style="font-size:0.82rem">
+                        {% if log.ip %}<code style="color:#adb5bd">{{ log.ip }}</code>{% else %}<span style="color:#708499">—</span>{% endif %}
+                    </td>
+                    <td style="font-size:0.82rem;color:#708499;white-space:nowrap">
+                        {{ log.created_at|date:"d.m.Y" }}<br>
+                        <span style="color:#5288c1">{{ log.created_at|date:"H:i:s" }}</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align:center;padding:40px;color:#708499">
+                        <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>
+                        Hali hech qanday harakat qayd etilmagan
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if logs.has_other_pages %}
+<div class="tg-pagination mt-3">
+    {% if logs.has_previous %}
+    <a href="?page={{ logs.previous_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}" class="tg-page-btn"><i class="bi bi-chevron-left"></i></a>
+    {% endif %}
+    {% for num in logs.paginator.page_range %}
+    {% if logs.number == num %}
+    <span class="tg-page-btn active">{{ num }}</span>
+    {% elif num|add:"-3" <= logs.number and num|add:"3" >= logs.number %}
+    <a href="?page={{ num }}{% if action_filter %}&action={{ action_filter }}{% endif %}" class="tg-page-btn">{{ num }}</a>
+    {% endif %}
+    {% endfor %}
+    {% if logs.has_next %}
+    <a href="?page={{ logs.next_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}" class="tg-page-btn"><i class="bi bi-chevron-right"></i></a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

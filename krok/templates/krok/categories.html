@@ -1,10 +1,269 @@
 {% extends 'krok/base.html' %}
-{% block title %}Kategoriyalar - Krokodil Admin{% endblock %}
+{% block title %}Kategoriyalar — Krokodil Admin{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4"><div><h1 class="h3 mb-1">Kategoriyalar</h1><p class="text-muted mb-0">{{ categories|length }} ta kategoriya, {{ total_words }} ta so'z</p></div></div>
-<div class="card mb-4"><div class="card-body"><h2 class="h6 mb-3">Yangi kategoriya</h2><form method="post" class="row g-2">{% csrf_token %}<div class="col-sm-2"><input class="form-control" name="emoji" placeholder="📝"></div><div class="col-sm-4"><input class="form-control" name="display_name" placeholder="Kategoriya nomi" required></div><div class="col-sm-4"><input class="form-control" name="slug" placeholder="slug (ixtiyoriy)"></div><div class="col-sm-2"><button class="btn btn-primary w-100">Qo'shish</button></div></form></div></div>
-<div class="card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Kategoriya</th><th>Slug</th><th>So'zlar</th><th>Tahrirlash</th><th></th></tr></thead><tbody>
-{% for category in categories %}<tr><td><a class="text-white fw-semibold" href="{% url 'krok_words' category.pk %}">{{ category.emoji }} {{ category.display_name }}</a>{% if category.is_special %} <span class="badge text-bg-warning">Maxsus</span>{% endif %}</td><td><code>{{ category.name }}</code></td><td><a href="{% url 'krok_words' category.pk %}">{{ category.word_count }} ta</a></td><td><form method="post" action="{% url 'krok_category_edit' category.pk %}" class="d-flex gap-2">{% csrf_token %}<input class="form-control" style="max-width:80px" name="emoji" value="{{ category.emoji }}"><input class="form-control" name="display_name" value="{{ category.display_name }}" required><button class="btn btn-sm btn-outline-primary">Saqlash</button></form></td><td><form method="post" action="{% url 'krok_category_delete' category.pk %}" onsubmit="return confirm('Kategoriya va unga tegishli so\'zlar o\'chirilsinmi?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>
-{% empty %}<tr><td colspan="5" class="text-center text-muted py-5">Kategoriya yo'q</td></tr>{% endfor %}
-</tbody></table></div></div>
+<div class="page-header d-flex align-items-start align-items-md-center justify-content-between flex-wrap gap-3">
+    <div>
+        <h1><i class="bi bi-folder2-open me-2" style="color:#27ae60"></i>Kategoriyalar</h1>
+        <p>Krokodil o'yini so'z kategoriyalarini boshqaring</p>
+    </div>
+    <button class="tg-btn" data-bs-toggle="modal" data-bs-target="#addCatModal">
+        <i class="bi bi-plus-lg"></i> Yangi kategoriya
+    </button>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6">
+        <div class="stat-card">
+            <div class="icon" style="background:rgba(39,174,96,.15)">
+                <i class="bi bi-folder2" style="color:#27ae60"></i>
+            </div>
+            <div class="value">{{ categories|length }}</div>
+            <div class="label">Kategoriyalar</div>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="stat-card">
+            <div class="icon" style="background:rgba(113,186,250,.12)">
+                <i class="bi bi-chat-quote" style="color:#71bafa"></i>
+            </div>
+            <div class="value">{{ total_words }}</div>
+            <div class="label">Jami so'zlar</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── MOBILE: card list ──────────────────────────────────────── -->
+<div class="d-md-none">
+    {% for cat in categories %}
+    <div style="background:#232e3c;border:1px solid #1c2733;border-radius:14px;padding:16px;margin-bottom:12px">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <a href="{% url 'krok_words' category_pk=cat.pk %}"
+               style="font-size:1.1rem;font-weight:700;color:#f5f5f5;text-decoration:none">
+                {{ cat.emoji }} {{ cat.display_name }}
+            </a>
+            <span style="background:#162a3d;color:#71bafa;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:600;white-space:nowrap">
+                {{ cat.word_count }} so'z
+            </span>
+        </div>
+        <code style="font-size:0.8rem;color:#708499">{{ cat.name }}</code>
+        <div class="d-flex gap-2 mt-3">
+            <a href="{% url 'krok_words' category_pk=cat.pk %}"
+               class="tg-btn tg-btn-ghost" style="flex:1;font-size:0.88rem;min-height:42px">
+                <i class="bi bi-folder-open"></i> So'zlar
+            </a>
+            <button class="tg-btn tg-btn-secondary btn-edit-cat"
+                    style="flex:1;font-size:0.88rem;min-height:42px"
+                    data-pk="{{ cat.pk }}"
+                    data-display="{{ cat.display_name }}"
+                    data-emoji="{{ cat.emoji }}">
+                <i class="bi bi-pencil"></i> Tahrirlash
+            </button>
+            <form method="post" action="{% url 'krok_category_delete' pk=cat.pk %}"
+                  class="delete-cat-form" data-name="{{ cat.display_name }}" data-count="{{ cat.word_count }}">
+                {% csrf_token %}
+                <button type="submit" class="tg-btn tg-btn-danger" style="min-height:42px;min-width:44px">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <i class="bi bi-folder-x"></i>
+        <p>Hali kategoriya yo'q.<br>Yuqoridagi tugmani bosing.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ── DESKTOP: table ─────────────────────────────────────────── -->
+<div class="d-none d-md-block tg-card">
+    <div class="tg-card-header">
+        <div class="title"><i class="bi bi-list-ul"></i> Barcha kategoriyalar</div>
+        <span style="font-size:0.8rem;color:#708499">{{ categories|length }} ta</span>
+    </div>
+    <div class="tg-table-wrap">
+        <table class="tg-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Kategoriya</th>
+                    <th>So'zlar</th>
+                    <th>Yaratilgan</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                <tr>
+                    <td style="color:#708499;width:44px">{{ forloop.counter }}</td>
+                    <td>
+                        <a href="{% url 'krok_words' category_pk=cat.pk %}"
+                           style="color:#f5f5f5;font-weight:600;text-decoration:none;font-size:1rem">
+                            {{ cat.emoji }} {{ cat.display_name }}
+                        </a>
+                        <code style="font-size:0.75rem;color:#708499;margin-left:8px">{{ cat.name }}</code>
+                    </td>
+                    <td>
+                        <a href="{% url 'krok_words' category_pk=cat.pk %}"
+                           style="color:#71bafa;text-decoration:none;font-weight:600">
+                            {{ cat.word_count }} ta so'z
+                        </a>
+                    </td>
+                    <td style="color:#708499;font-size:0.88rem">{{ cat.created_at|date:"d.m.Y" }}</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'krok_words' category_pk=cat.pk %}"
+                               class="tg-btn tg-btn-sm tg-btn-ghost" title="So'zlarni ko'rish">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <button class="tg-btn tg-btn-sm tg-btn-secondary btn-edit-cat"
+                                    data-pk="{{ cat.pk }}"
+                                    data-display="{{ cat.display_name }}"
+                                    data-emoji="{{ cat.emoji }}"
+                                    title="Tahrirlash">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form method="post" action="{% url 'krok_category_delete' pk=cat.pk %}"
+                                  class="d-inline delete-cat-form"
+                                  data-name="{{ cat.display_name }}" data-count="{{ cat.word_count }}">
+                                {% csrf_token %}
+                                <button type="submit" class="tg-btn tg-btn-sm tg-btn-danger" title="O'chirish">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="bi bi-folder-x"></i>
+                            <p>Hali kategoriya yo'q. Yuqoridagi "Yangi kategoriya" tugmasini bosing.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── Add modal ──────────────────────────────────────────────── -->
+<div class="modal fade" id="addCatModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-dark">
+            <form method="post" action="{% url 'krok_categories' %}">
+                {% csrf_token %}
+                <div class="modal-header modal-header-dark">
+                    <h6 class="modal-title" style="color:#f5f5f5;font-weight:700;font-size:1rem">
+                        <i class="bi bi-folder-plus me-2" style="color:#27ae60"></i>Yangi kategoriya
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="modal-label">Ko'rsatma nomi <span style="color:#f44336">*</span></label>
+                        <input type="text" name="display_name" id="addCatInput" class="tg-input"
+                               placeholder="Masalan: Hayvonlar, Mevalar..." required>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <label class="modal-label">Emoji</label>
+                            <input type="text" name="emoji" id="addCatEmoji" class="tg-input"
+                                   placeholder="📝" maxlength="4"
+                                   style="font-size:1.4rem;text-align:center;padding:10px 8px">
+                        </div>
+                        <div class="col-8">
+                            <label class="modal-label">Slug <span style="color:#708499;font-weight:400;text-transform:none">(ixtiyoriy)</span></label>
+                            <input type="text" name="slug" id="addCatSlug" class="tg-input"
+                                   placeholder="auto-generatsiya (hayvonlar)">
+                            <div style="font-size:0.78rem;color:#708499;margin-top:4px">
+                                Bo'sh qolsa nomdan avtomatik yaratiladi
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-dark">
+                    <button type="button" class="tg-btn tg-btn-secondary" data-bs-dismiss="modal">Bekor</button>
+                    <button type="submit" class="tg-btn"><i class="bi bi-plus-lg"></i> Qo'shish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── Edit modal ─────────────────────────────────────────────── -->
+<div class="modal fade" id="editCatModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-dark">
+            <form method="post" id="editCatForm">
+                {% csrf_token %}
+                <div class="modal-header modal-header-dark">
+                    <h6 class="modal-title" style="color:#f5f5f5;font-weight:700;font-size:1rem">
+                        <i class="bi bi-pencil-square me-2" style="color:#27ae60"></i>Kategoriyani tahrirlash
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="modal-label">Ko'rsatma nomi</label>
+                        <input type="text" name="display_name" id="editCatInput" class="tg-input" required>
+                    </div>
+                    <div class="col-4">
+                        <label class="modal-label">Emoji</label>
+                        <input type="text" name="emoji" id="editCatEmoji" class="tg-input"
+                               maxlength="4"
+                               style="font-size:1.4rem;text-align:center;padding:10px 8px">
+                    </div>
+                    <div style="margin-top:14px;padding:10px 14px;background:#1c2631;border-radius:8px;font-size:0.85rem;color:#708499">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Slug o'zgarmaydi — so'zlar u orqali bog'liq.
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-dark">
+                    <button type="button" class="tg-btn tg-btn-secondary" data-bs-dismiss="modal">Bekor</button>
+                    <button type="submit" class="tg-btn"><i class="bi bi-check-lg"></i> Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-focus add modal
+document.getElementById('addCatModal').addEventListener('shown.bs.modal', () => {
+    document.getElementById('addCatInput').focus();
+});
+
+// Edit modal
+document.querySelectorAll('.btn-edit-cat').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('editCatInput').value = btn.dataset.display;
+        document.getElementById('editCatEmoji').value = btn.dataset.emoji;
+        document.getElementById('editCatForm').action = '/krok/categories/' + btn.dataset.pk + '/edit/';
+        new bootstrap.Modal(document.getElementById('editCatModal')).show();
+    });
+});
+document.getElementById('editCatModal').addEventListener('shown.bs.modal', () => {
+    document.getElementById('editCatInput').focus();
+    document.getElementById('editCatInput').select();
+});
+
+// Delete confirmation
+document.querySelectorAll('.delete-cat-form').forEach(form => {
+    form.addEventListener('submit', e => {
+        const name  = form.dataset.name;
+        const count = parseInt(form.dataset.count, 10);
+        const msg   = count > 0
+            ? `"${name}" kategoriyasi va undagi ${count} ta so'z o'chiriladi.\nDavom etasizmi?`
+            : `"${name}" kategoriyasini o'chirishni tasdiqlaysizmi?`;
+        if (!confirm(msg)) e.preventDefault();
+    });
+});
+</script>
 {% endblock %}

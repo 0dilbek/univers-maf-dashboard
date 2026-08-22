@@ -816,7 +816,7 @@ class GroupSubscription(models.Model):
 
 
 class CrocodileProfile(models.Model):
-    id = models.AutoField(primary_key=True)
+    id = models.BigAutoField(primary_key=True)
     user = models.OneToOneField(User, related_name="crocodile_profile", on_delete=models.CASCADE)
     rating = models.IntegerField(default=1000)
     points = models.IntegerField(default=0)
@@ -833,12 +833,12 @@ class CrocodileProfile(models.Model):
 
 
 class CrocodileWord(models.Model):
-    id = models.AutoField(primary_key=True)
+    id = models.BigAutoField(primary_key=True)
     text = models.CharField(max_length=255, unique=True)
     language = models.CharField(max_length=8, default="uz")
-    category = models.CharField(max_length=64, null=True, blank=True)
+    category = models.CharField(max_length=64, null=True, blank=True, db_index=True)
     difficulty = models.CharField(max_length=16, default="medium")
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -851,7 +851,7 @@ class CrocodileWord(models.Model):
 
 
 class CrocodileChat(models.Model):
-    id = models.AutoField(primary_key=True)
+    id = models.BigAutoField(primary_key=True)
     chat_id = models.BigIntegerField(unique=True, db_index=True)
     chat_type = models.CharField(max_length=32)
     title = models.CharField(max_length=255, null=True, blank=True)
@@ -869,7 +869,7 @@ class CrocodileChat(models.Model):
 
 
 class CrocodileGame(models.Model):
-    id = models.AutoField(primary_key=True)
+    id = models.BigAutoField(primary_key=True)
     chat_id = models.BigIntegerField(db_index=True)
     chat_type = models.CharField(max_length=32)
     status = models.CharField(max_length=16, default="waiting", db_index=True)
@@ -894,13 +894,13 @@ class CrocodileGame(models.Model):
 
 
 class CrocodileRound(models.Model):
-    id = models.AutoField(primary_key=True)
+    id = models.BigAutoField(primary_key=True)
     game = models.ForeignKey(CrocodileGame, related_name="rounds", on_delete=models.CASCADE)
     word = models.ForeignKey(CrocodileWord, related_name="rounds", on_delete=models.CASCADE)
     explainer = models.ForeignKey(User, related_name="explained_crocodile_rounds", on_delete=models.CASCADE)
     winner = models.ForeignKey(User, related_name="won_crocodile_rounds", on_delete=models.CASCADE, null=True, blank=True)
     round_number = models.IntegerField()
-    status = models.CharField(max_length=16, default="active")
+    status = models.CharField(max_length=16, default="active", db_index=True)
     started_at = models.DateTimeField(auto_now_add=True)
     claim_available_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
@@ -912,7 +912,7 @@ class CrocodileRound(models.Model):
 
 
 class CrocodileGuess(models.Model):
-    id = models.AutoField(primary_key=True)
+    id = models.BigAutoField(primary_key=True)
     round = models.ForeignKey(CrocodileRound, related_name="guesses", on_delete=models.CASCADE)
     user = models.ForeignKey(User, related_name="crocodile_guesses", on_delete=models.CASCADE)
     message_id = models.IntegerField()
@@ -926,7 +926,7 @@ class CrocodileGuess(models.Model):
 
 
 class CrocodileScore(models.Model):
-    id = models.AutoField(primary_key=True)
+    id = models.BigAutoField(primary_key=True)
     game = models.ForeignKey(CrocodileGame, related_name="scores", on_delete=models.CASCADE)
     user = models.ForeignKey(User, related_name="crocodile_scores", on_delete=models.CASCADE)
     points = models.IntegerField(default=0)

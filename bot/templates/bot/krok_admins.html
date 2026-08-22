@@ -1,0 +1,251 @@
+{% extends 'bot/base.html' %}
+{% block title %}Krok Adminlar — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div>
+        <h1><i class="bi bi-person-gear me-2"></i>Krok Adminlar</h1>
+        <p>Krokodil o'yini admin foydalanuvchilarini boshqaring</p>
+    </div>
+    <button class="tg-btn" data-bs-toggle="modal" data-bs-target="#addAdminModal">
+        <i class="bi bi-person-plus"></i> Yangi admin
+    </button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon stat-icon--default"><i class="bi bi-people"></i></div>
+            <div class="value">{{ total }}</div>
+            <div class="label">Jami adminlar</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon stat-icon--premium"><i class="bi bi-person-check"></i></div>
+            <div class="value value--success">{{ active_count }}</div>
+            <div class="label">Faol (kirish mumkin)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon stat-icon--vip"><i class="bi bi-activity"></i></div>
+            <div class="value value--gold">{{ week_active_count }}</div>
+            <div class="label">Shu hafta faol</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon stat-icon--warn"><i class="bi bi-clock-history"></i></div>
+            <div class="value">{{ today_actions }}</div>
+            <div class="label">Bugungi harakatlar</div>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="search-wrap mb-3">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" value="{{ query }}" class="tg-search" placeholder="Username bo'yicha qidiring...">
+</form>
+
+<div class="tg-card">
+    <div class="tg-card-header">
+        <div class="title"><i class="bi bi-list-ul"></i> Adminlar ro'yxati</div>
+        <span class="text-muted-cell" style="font-size:0.8rem">{{ admins.paginator.count }} ta · hafta {{ week_start|date:"d.m.Y" }} dan</span>
+    </div>
+    <div class="tg-table-wrap">
+        <table class="tg-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Holat</th>
+                    <th>Faollik</th>
+                    <th>Oxirgi kirish</th>
+                    <th>Harakatlar</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for admin in admins %}
+                <tr>
+                    <td class="text-muted-cell">{{ admins.start_index|add:forloop.counter0 }}</td>
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar">{{ admin.username|first|upper }}</div>
+                            <div>
+                                <a href="{% url 'krok_admin_detail' pk=admin.pk %}" class="user-name">{{ admin.username }}</a>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if admin.is_active %}<span class="tg-on">Faol</span>{% else %}<span class="tg-off">Nofaol</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if admin.last_activity and admin.last_activity >= week_start %}
+                        <span class="activity-badge--ok">Shu hafta</span>
+                        <div class="text-muted-cell" style="font-size:0.75rem;margin-top:4px">{{ admin.last_activity|date:"d.m.Y H:i" }}</div>
+                        {% elif admin.last_activity %}
+                        <span class="activity-badge--stale">Eski</span>
+                        <div class="text-muted-cell" style="font-size:0.75rem;margin-top:4px">{{ admin.last_activity|date:"d.m.Y H:i" }}</div>
+                        {% else %}
+                        <span class="activity-badge--none">Harakat yo'q</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted-cell" style="font-size:0.83rem">
+                        {% if admin.last_login %}{{ admin.last_login|date:"d.m.Y H:i" }}{% else %}—{% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'krok_admin_detail' pk=admin.pk %}">{{ admin.total_actions }} ta</a>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'krok_admin_detail' pk=admin.pk %}" class="tg-btn tg-btn-sm tg-btn-ghost" title="Ko'rish">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <button class="tg-btn tg-btn-sm tg-btn-edit"
+                                data-bs-toggle="modal" data-bs-target="#editAdminModal"
+                                data-pk="{{ admin.pk }}"
+                                data-username="{{ admin.username }}"
+                                data-active="{{ admin.is_active|yesno:'true,false' }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form method="post" action="{% url 'krok_admin_delete' pk=admin.pk %}" class="d-inline delete-admin-form" data-name="{{ admin.username }}">
+                                {% csrf_token %}
+                                <button type="submit" class="tg-btn tg-btn-sm tg-btn-danger" title="O'chirish">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-cell">
+                        <i class="bi bi-person-x" style="font-size:2rem;display:block;margin-bottom:8px"></i>
+                        Hali admin yo'q
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if admins.has_other_pages %}
+<div class="tg-pagination mt-3">
+    {% if admins.has_previous %}
+    <a href="?page={{ admins.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="tg-page-btn"><i class="bi bi-chevron-left"></i></a>
+    {% endif %}
+    {% for num in admins.paginator.page_range %}
+    {% if admins.number == num %}
+    <span class="tg-page-btn active">{{ num }}</span>
+    {% elif num|add:"-3" <= admins.number and num|add:"3" >= admins.number %}
+    <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}" class="tg-page-btn">{{ num }}</a>
+    {% endif %}
+    {% endfor %}
+    {% if admins.has_next %}
+    <a href="?page={{ admins.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="tg-page-btn"><i class="bi bi-chevron-right"></i></a>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="modal fade" id="addAdminModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content panel-modal">
+            <form method="post" action="{% url 'krok_admins' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h6 class="modal-title"><i class="bi bi-person-plus me-2 icon-gold"></i>Yangi Krok admin</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="krok-label">Username</label>
+                        <input type="text" name="username" id="addAdminUser" class="tg-search" placeholder="admin_username" required>
+                    </div>
+                    <div class="mb-1">
+                        <label class="krok-label">Parol</label>
+                        <div class="input-wrap">
+                            <input type="password" name="password" id="addAdminPass" class="tg-search" placeholder="••••••••" required>
+                            <button type="button" class="toggle-pass" onclick="togglePass('addAdminPass','addAdminEye')">
+                                <i class="bi bi-eye" id="addAdminEye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="tg-btn tg-btn-ghost" data-bs-dismiss="modal">Bekor</button>
+                    <button type="submit" class="tg-btn"><i class="bi bi-plus-lg"></i> Yaratish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editAdminModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content panel-modal">
+            <form method="post" id="editAdminForm">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h6 class="modal-title"><i class="bi bi-pencil-square me-2 icon-gold"></i>Admin tahrirlash</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="krok-label">Username</label>
+                        <input type="text" name="username" id="editAdminUser" class="tg-search" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="krok-label">Yangi parol <span class="text-muted-cell" style="font-weight:400;text-transform:none;letter-spacing:0">(bo'sh qolsa o'zgarmaydi)</span></label>
+                        <div class="input-wrap">
+                            <input type="password" name="password" id="editAdminPass" class="tg-search" placeholder="Yangi parol (ixtiyoriy)">
+                            <button type="button" class="toggle-pass" onclick="togglePass('editAdminPass','editAdminEye')">
+                                <i class="bi bi-eye" id="editAdminEye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-check d-flex align-items-center gap-2" style="padding-left:0">
+                        <input type="checkbox" name="is_active" id="editAdminActive" style="width:16px;height:16px;accent-color:var(--gold)">
+                        <label for="editAdminActive" class="text-muted-cell mb-0" style="font-size:0.85rem;cursor:pointer">Faol (kirish mumkin)</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="tg-btn tg-btn-ghost" data-bs-dismiss="modal">Bekor</button>
+                    <button type="submit" class="tg-btn"><i class="bi bi-check-lg"></i> Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePass(inputId, eyeId) {
+    const inp = document.getElementById(inputId);
+    const ico = document.getElementById(eyeId);
+    if (inp.type === 'password') { inp.type = 'text'; ico.className = 'bi bi-eye-slash'; }
+    else { inp.type = 'password'; ico.className = 'bi bi-eye'; }
+}
+
+document.getElementById('editAdminModal').addEventListener('show.bs.modal', e => {
+    const btn = e.relatedTarget;
+    document.getElementById('editAdminUser').value = btn.dataset.username;
+    document.getElementById('editAdminPass').value = '';
+    document.getElementById('editAdminActive').checked = btn.dataset.active === 'true';
+    document.getElementById('editAdminForm').action = '/panel/krok-admins/' + btn.dataset.pk + '/edit/';
+});
+
+document.getElementById('addAdminModal').addEventListener('shown.bs.modal', () => {
+    document.getElementById('addAdminUser').focus();
+});
+
+document.querySelectorAll('.delete-admin-form').forEach(form => {
+    form.addEventListener('submit', e => {
+        if (!confirm(`"${form.dataset.name}" adminini o'chirishni tasdiqlaysizmi?\nUning barcha loglari ham o'chadi.`)) e.preventDefault();
+    });
+});
+</script>
+{% endblock %}

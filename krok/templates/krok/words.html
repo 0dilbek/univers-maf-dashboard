@@ -1,12 +1,351 @@
 {% extends 'krok/base.html' %}
-{% block title %}{{ category.display_name }} - Krokodil Admin{% endblock %}
+{% block title %}{{ category.display_name }} — Krokodil Admin{% endblock %}
+
 {% block content %}
-<div class="mb-4"><a href="{% url 'krok_categories' %}"><i class="bi bi-arrow-left"></i> Kategoriyalar</a><h1 class="h3 mt-2 mb-1">{{ category.emoji }} {{ category.display_name }}</h1><p class="text-muted mb-0"><code>{{ category.name }}</code> · {{ words|length }} ta so'z</p></div>
-<div class="card mb-4"><div class="card-body"><h2 class="h6 mb-3">Yangi so'z</h2><form method="post" class="row g-2">{% csrf_token %}<div class="col-lg-6"><input class="form-control" name="text" placeholder="So'z yoki ibora" required></div><div class="col-6 col-lg-2"><select class="form-select" name="language"><option value="uz">uz</option><option value="ru">ru</option><option value="en">en</option></select></div><div class="col-6 col-lg-2"><select class="form-select" name="difficulty"><option value="easy">easy</option><option value="medium" selected>medium</option><option value="hard">hard</option></select></div><div class="col-lg-2"><button class="btn btn-primary w-100">Qo'shish</button></div></form></div></div>
-<div class="mb-3"><input id="wordSearch" class="form-control" placeholder="Ro'yxatdan qidirish..."></div>
-<div class="card"><div class="table-responsive"><table class="table align-middle mb-0" id="wordTable"><thead><tr><th>So'z</th><th>Til</th><th>Qiyinlik</th><th>Holat</th><th>Tahrirlash</th><th></th></tr></thead><tbody>
-{% for word in words %}<tr><td class="word-text fw-semibold">{{ word.text }}</td><td>{{ word.language }}</td><td>{{ word.difficulty }}</td><td>{% if word.is_active %}<span class="badge badge-active">Aktiv</span>{% else %}<span class="badge badge-inactive">Nofaol</span>{% endif %}</td><td><form method="post" action="{% url 'krok_word_edit' word.pk %}" class="d-flex gap-2 align-items-center">{% csrf_token %}<input type="hidden" name="category_pk" value="{{ category.pk }}"><input class="form-control" name="text" value="{{ word.text }}" required><select class="form-select" name="language"><option value="uz" {% if word.language == 'uz' %}selected{% endif %}>uz</option><option value="ru" {% if word.language == 'ru' %}selected{% endif %}>ru</option><option value="en" {% if word.language == 'en' %}selected{% endif %}>en</option></select><select class="form-select" name="difficulty"><option value="easy" {% if word.difficulty == 'easy' %}selected{% endif %}>easy</option><option value="medium" {% if word.difficulty == 'medium' %}selected{% endif %}>medium</option><option value="hard" {% if word.difficulty == 'hard' %}selected{% endif %}>hard</option></select><label class="text-nowrap"><input type="checkbox" name="is_active" {% if word.is_active %}checked{% endif %}> Aktiv</label><button class="btn btn-sm btn-outline-primary">Saqlash</button></form></td><td><form method="post" action="{% url 'krok_word_delete' word.pk %}" onsubmit="return confirm('So\'z o\'chirilsinmi?')">{% csrf_token %}<input type="hidden" name="category_pk" value="{{ category.pk }}"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>
-{% empty %}<tr><td colspan="6" class="text-center text-muted py-5">So'z yo'q</td></tr>{% endfor %}
-</tbody></table></div></div>
+<!-- Breadcrumb -->
+<div class="breadcrumb-krok">
+    <a href="{% url 'krok_categories' %}">
+        <i class="bi bi-folder2-open me-1"></i>Kategoriyalar
+    </a>
+    <i class="bi bi-chevron-right" style="font-size:.75rem"></i>
+    <span style="color:#f5f5f5">{{ category.emoji }} {{ category.display_name }}</span>
+</div>
+
+<div class="page-header d-flex align-items-start align-items-md-center justify-content-between flex-wrap gap-3">
+    <div>
+        <h1><i class="bi bi-chat-quote me-2" style="color:#27ae60"></i>{{ category.emoji }} {{ category.display_name }}</h1>
+        <p>Jami: <span id="totalCount" style="color:#71bafa;font-weight:600">{{ words|length }}</span> ta so'z</p>
+    </div>
+    <button class="tg-btn" data-bs-toggle="modal" data-bs-target="#addWordModal">
+        <i class="bi bi-plus-lg"></i> So'z qo'shish
+    </button>
+</div>
+
+<!-- Search -->
+<div class="mb-3">
+    <div class="search-wrap">
+        <i class="bi bi-search si"></i>
+        <input type="text" id="wordSearch" class="tg-input"
+               placeholder="So'z qidiring..."
+               autocomplete="off"
+               style="padding-left:44px;font-size:1.05rem;padding-top:14px;padding-bottom:14px">
+        <div id="searchSpinner" style="display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%)">
+            <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Words list -->
+<div class="tg-card">
+    <div class="tg-card-header">
+        <div class="title">
+            <i class="bi bi-list-ul"></i>
+            <span id="tableTitle">So'zlar ro'yxati</span>
+        </div>
+        <span style="font-size:0.85rem;color:#708499" id="resultCount"></span>
+    </div>
+
+    <div id="wordsList">
+        {% for word in words %}
+        <div class="word-row"
+             data-word-id="{{ word.id }}"
+             data-text="{{ word.text }}"
+             data-language="{{ word.language }}"
+             data-difficulty="{{ word.difficulty }}"
+             data-active="{{ word.is_active|yesno:'true,false' }}">
+            <div class="word-row-body">
+                <div class="word-text">{{ word.text }}</div>
+                <div class="word-meta">
+                    <code>{{ word.language }}</code>
+                    {% if word.difficulty == 'easy' %}<span class="tg-badge-diff-easy">Oson</span>
+                    {% elif word.difficulty == 'hard' %}<span class="tg-badge-diff-hard">Qiyin</span>
+                    {% else %}<span class="tg-badge-diff-medium">O'rta</span>{% endif %}
+                    {% if word.is_active %}<span class="tg-on">Faol</span>
+                    {% else %}<span class="tg-off">Nofaol</span>{% endif %}
+                </div>
+            </div>
+            <div class="word-row-actions">
+                <button class="tg-btn tg-btn-sm tg-btn-secondary btn-edit-word"
+                        data-word-id="{{ word.id }}"
+                        data-text="{{ word.text }}"
+                        data-language="{{ word.language }}"
+                        data-difficulty="{{ word.difficulty }}"
+                        data-active="{{ word.is_active|yesno:'true,false' }}">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <form method="post" action="{% url 'krok_word_delete' word_pk=word.pk %}"
+                      class="delete-word-form d-inline" data-text="{{ word.text }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="category_pk" value="{{ category.pk }}">
+                    <button type="submit" class="tg-btn tg-btn-sm tg-btn-danger">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="bi bi-chat-square-x"></i>
+            <p>Hali so'z yo'q. "So'z qo'shish" tugmasini bosing.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ── Add word modal ─────────────────────────────────────── -->
+<div class="modal fade" id="addWordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-dark">
+            <form method="post" action="{% url 'krok_words' category_pk=category.pk %}">
+                {% csrf_token %}
+                <div class="modal-header modal-header-dark">
+                    <h6 class="modal-title" style="color:#f5f5f5;font-weight:700;font-size:1rem">
+                        <i class="bi bi-plus-circle me-2" style="color:#27ae60"></i>Yangi so'z
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <label class="modal-label">So'z <span style="color:#f44336">*</span></label>
+                        <input type="text" name="text" id="addWordText" class="tg-input"
+                               placeholder="So'zni kiriting..." required
+                               style="font-size:1.1rem;padding:14px">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="modal-label">Til</label>
+                            <select name="language" class="tg-select">
+                                <option value="uz">🇺🇿 O'zbek</option>
+                                <option value="ru">🇷🇺 Rus</option>
+                                <option value="en">🇬🇧 Ingliz</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="modal-label">Qiyinlik</label>
+                            <select name="difficulty" class="tg-select">
+                                <option value="easy">🟢 Oson</option>
+                                <option value="medium" selected>🟡 O'rta</option>
+                                <option value="hard">🔴 Qiyin</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-dark">
+                    <button type="button" class="tg-btn tg-btn-secondary" data-bs-dismiss="modal">Bekor</button>
+                    <button type="submit" class="tg-btn"><i class="bi bi-plus-lg"></i> Qo'shish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── Edit word modal ────────────────────────────────────── -->
+<div class="modal fade" id="editWordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-dark">
+            <form method="post" id="editWordForm">
+                {% csrf_token %}
+                <input type="hidden" name="category_pk" value="{{ category.pk }}">
+                <div class="modal-header modal-header-dark">
+                    <h6 class="modal-title" style="color:#f5f5f5;font-weight:700;font-size:1rem">
+                        <i class="bi bi-pencil-square me-2" style="color:#27ae60"></i>So'zni tahrirlash
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <label class="modal-label">So'z</label>
+                        <input type="text" name="text" id="editWordText" class="tg-input" required
+                               style="font-size:1.1rem;padding:14px">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="modal-label">Til</label>
+                            <select name="language" id="editWordLang" class="tg-select">
+                                <option value="uz">🇺🇿 O'zbek</option>
+                                <option value="ru">🇷🇺 Rus</option>
+                                <option value="en">🇬🇧 Ingliz</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="modal-label">Qiyinlik</label>
+                            <select name="difficulty" id="editWordDiff" class="tg-select">
+                                <option value="easy">🟢 Oson</option>
+                                <option value="medium">🟡 O'rta</option>
+                                <option value="hard">🔴 Qiyin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px 14px;background:#1c2631;border-radius:10px">
+                        <input type="checkbox" name="is_active" id="editWordActive"
+                               style="width:20px;height:20px;accent-color:#27ae60;cursor:pointer;flex-shrink:0">
+                        <span style="font-size:0.95rem;color:#adb5bd">Faol — o'yinda ishlatilsin</span>
+                    </label>
+                </div>
+                <div class="modal-footer modal-footer-dark">
+                    <button type="button" class="tg-btn tg-btn-secondary" data-bs-dismiss="modal">Bekor</button>
+                    <button type="submit" class="tg-btn"><i class="bi bi-check-lg"></i> Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}
-{% block scripts %}<script>document.getElementById('wordSearch').addEventListener('input',function(){const q=this.value.toLowerCase();document.querySelectorAll('#wordTable tbody tr').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});</script>{% endblock %}
+
+{% block scripts %}
+<style>
+.word-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #1c2733;
+    transition: background .12s;
+}
+.word-row:last-child { border-bottom: none; }
+.word-row:hover { background: #1e2d3d; }
+.word-row-body { flex: 1; min-width: 0; }
+.word-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #f5f5f5;
+    margin-bottom: 6px;
+    word-break: break-word;
+}
+.word-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.word-row-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+@media (max-width: 480px) {
+    .word-row { padding: 12px 14px; gap: 10px; }
+    .word-text { font-size: 1rem; }
+    .word-row-actions .tg-btn-sm { padding: 8px 10px; }
+}
+</style>
+
+<script>
+const CATEGORY_PK    = '{{ category.pk }}';
+const CSRF_TOKEN     = '{{ csrf_token }}';
+const API_URL        = '{% url "krok_api_words" %}';
+const WORD_EDIT_BASE = '/krok/words/';
+
+// ── Live search ───────────────────────────────────────────
+const searchInput = document.getElementById('wordSearch');
+const spinner     = document.getElementById('searchSpinner');
+const resultCount = document.getElementById('resultCount');
+let   searchTimer = null;
+
+searchInput.addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => fetchWords(this.value.trim()), 280);
+});
+
+function fetchWords(q) {
+    spinner.style.display = 'block';
+    fetch(API_URL + '?category_pk=' + CATEGORY_PK + '&q=' + encodeURIComponent(q))
+        .then(r => r.json())
+        .then(data => { renderWords(data.words, q); spinner.style.display = 'none'; })
+        .catch(() => { spinner.style.display = 'none'; });
+}
+
+// ── Helpers ───────────────────────────────────────────────
+function diffBadge(d) {
+    if (d === 'easy') return '<span class="tg-badge-diff-easy">Oson</span>';
+    if (d === 'hard') return '<span class="tg-badge-diff-hard">Qiyin</span>';
+    return '<span class="tg-badge-diff-medium">O\'rta</span>';
+}
+function esc(s) {
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(String(s)));
+    return d.innerHTML;
+}
+
+// ── Render ────────────────────────────────────────────────
+function renderWords(words, q) {
+    document.getElementById('totalCount').textContent = words.length;
+    if (q) {
+        resultCount.textContent = words.length + ' ta natija';
+        document.getElementById('tableTitle').textContent = '"' + q + '" qidiruv';
+    } else {
+        resultCount.textContent = '';
+        document.getElementById('tableTitle').textContent = 'So\'zlar ro\'yxati';
+    }
+
+    const list = document.getElementById('wordsList');
+    if (words.length === 0) {
+        list.innerHTML = `<div class="empty-state">
+            <i class="bi bi-search"></i>
+            <p>${q ? '"' + esc(q) + '" bo\'yicha topilmadi' : 'Hali so\'z yo\'q.'}</p>
+        </div>`;
+        return;
+    }
+
+    list.innerHTML = words.map(w => `
+        <div class="word-row">
+            <div class="word-row-body">
+                <div class="word-text">${esc(w.text)}</div>
+                <div class="word-meta">
+                    <code>${esc(w.language)}</code>
+                    ${diffBadge(w.difficulty)}
+                    ${w.is_active
+                        ? '<span class="tg-on">Faol</span>'
+                        : '<span class="tg-off">Nofaol</span>'}
+                </div>
+            </div>
+            <div class="word-row-actions">
+                <button class="tg-btn tg-btn-sm tg-btn-secondary"
+                    onclick="openEditModal(${w.id},${JSON.stringify(w.text)},'${esc(w.language)}','${esc(w.difficulty)}',${w.is_active})">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <form method="post" action="${WORD_EDIT_BASE}${w.id}/delete/"
+                      onsubmit="return confirm('“${esc(w.text)}” soʿzini oʿchirasizmi?')">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="${CSRF_TOKEN}">
+                    <input type="hidden" name="category_pk" value="${CATEGORY_PK}">
+                    <button type="submit" class="tg-btn tg-btn-sm tg-btn-danger">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>`).join('');
+}
+
+// ── Edit modal ─────────────────────────────────────────────
+function openEditModal(id, text, lang, diff, isActive) {
+    document.getElementById('editWordText').value     = text;
+    document.getElementById('editWordLang').value     = lang;
+    document.getElementById('editWordDiff').value     = diff;
+    document.getElementById('editWordActive').checked = isActive;
+    document.getElementById('editWordForm').action    = WORD_EDIT_BASE + id + '/edit/';
+    new bootstrap.Modal(document.getElementById('editWordModal')).show();
+}
+
+// Server-rendered rows
+document.querySelectorAll('.btn-edit-word').forEach(btn => {
+    btn.addEventListener('click', () => openEditModal(
+        btn.dataset.wordId, btn.dataset.text,
+        btn.dataset.language, btn.dataset.difficulty,
+        btn.dataset.active === 'true'
+    ));
+});
+document.querySelectorAll('.delete-word-form').forEach(form => {
+    form.addEventListener('submit', e => {
+        if (!confirm(`"${form.dataset.text}" so'zini o'chirasizmi?`)) e.preventDefault();
+    });
+});
+
+// Auto-focus
+document.getElementById('addWordModal').addEventListener('shown.bs.modal', () =>
+    document.getElementById('addWordText').focus());
+document.getElementById('editWordModal').addEventListener('shown.bs.modal', () => {
+    document.getElementById('editWordText').focus();
+    document.getElementById('editWordText').select();
+});
+</script>
+{% endblock %}
