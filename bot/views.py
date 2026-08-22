@@ -964,7 +964,7 @@ def crocodile_panel(request):
                 Q(user__user_id__icontains=query)
             )
     elif tab == 'words':
-        items = CrocodileWord.objects.select_related('created_by').order_by('-is_active', 'text')
+        items = CrocodileWord.objects.order_by('-is_active', 'text')
         if status == 'active':
             items = items.filter(is_active=True)
         elif status == 'inactive':
@@ -1071,7 +1071,6 @@ def crocodile_guesses_cleanup(request):
         url += f'&q={query}'
     return redirect(url)
 
-
 @login_required
 @require_POST
 def crocodile_word_delete(request, word_id):
@@ -1093,116 +1092,3 @@ def crocodile_word_delete(request, word_id):
         if query:
             url += f"&q={query}"
     return redirect(url)
-
-
-@login_required
-def krok_admins_list(request):
-    _require_feature('SHOW_CROCODILE')
-    from django.db.models import Max
-    from krok.models import KrokAdminLog, KrokAdminUser
-
-    week_start = get_week_start()
-    if request.method == 'POST':
-        username = request.POST.get('username', '').strip()
-        password = request.POST.get('password', '')
-        if username and password:
-            try:
-                admin = KrokAdminUser(username=username)
-                admin.set_password(password)
-                admin.save()
-                messages.success(request, f'"{username}" admini yaratildi.')
-            except Exception:
-                messages.error(request, f'"{username}" username allaqachon mavjud.')
-        return redirect('krok_admins')
-
-    query = request.GET.get('q', '').strip()
-    admins = KrokAdminUser.objects.annotate(
-        total_actions=Count('logs'),
-        last_activity=Max('logs__created_at'),
-    ).order_by('-created_at')
-    if query:
-        admins = admins.filter(username__icontains=query)
-
-    admins_page = Paginator(admins, 20).get_page(request.GET.get('page'))
-    today = timezone.now().date()
-    last_week_admins = KrokAdminUser.objects.filter(
-        logs__created_at__gte=week_start,
-    ).distinct()
-    return render(request, 'bot/krok_admins.html', {
-        'admins': admins_page,
-        'query': query,
-        'total': KrokAdminUser.objects.count(),
-        'active_count': KrokAdminUser.objects.filter(is_active=True).count(),
-        'today_actions': KrokAdminLog.objects.filter(created_at__date=today).count(),
-        'total_logs': KrokAdminLog.objects.count(),
-        'week_start': week_start,
-        'week_active_count': last_week_admins.count(),
-    })
-
-
-@login_required
-@require_POST
-def krok_admin_edit(request, pk):
-    _require_feature('SHOW_CROCODILE')
-    from krok.models import KrokAdminUser
-
-    admin = get_object_or_404(KrokAdminUser, pk=pk)
-    username = request.POST.get('username', '').strip()
-    password = request.POST.get('password', '')
-    is_active = request.POST.get('is_active') == 'on'
-    if username:
-        try:
-            admin.username = username
-            if password:
-                admin.set_password(password)
-            admin.is_active = is_active
-            admin.save()
-            messages.success(request, f'"{username}" admini yangilandi.')
-        except Exception:
-            messages.error(request, f'"{username}" username allaqachon mavjud.')
-    return redirect('krok_admins')
-
-
-@login_required
-@require_POST
-def krok_admin_delete(request, pk):
-    _require_feature('SHOW_CROCODILE')
-    from krok.models import KrokAdminUser
-
-    admin = get_object_or_404(KrokAdminUser, pk=pk)
-    name = admin.username
-    admin.delete()
-    messages.success(request, f'"{name}" admini o\'chirildi.')
-    return redirect('krok_admins')
-
-
-@login_required
-def krok_admin_detail(request, pk):
-    _require_feature('SHOW_CROCODILE')
-    from krok.models import KrokAdminLog, KrokAdminUser
-
-    krok_admin = get_object_or_404(KrokAdminUser, pk=pk)
-    action_filter = request.GET.get('action', '')
-    logs = KrokAdminLog.objects.filter(admin=krok_admin)
-    if action_filter:
-        logs = logs.filter(action=action_filter)
-    logs_page = Paginator(logs, 50).get_page(request.GET.get('page'))
-    all_logs = KrokAdminLog.objects.filter(admin=krok_admin)
-    last_log = all_logs.order_by('-created_at').first()
-    action_types = all_logs.values_list('action', flat=True).distinct().order_by('action')
-    action_labels = dict(KrokAdminLog.ACTION_CHOICES)
-    week_start = get_week_start()
-
-    return render(request, 'bot/krok_admin_detail.html', {
-        'krok_admin': krok_admin,
-        'logs': logs_page,
-        'action_filter': action_filter,
-        'action_types': [(action, action_labels.get(action, action)) for action in action_types],
-        'total_actions': all_logs.count(),
-        'action_labels': action_labels,
-        'week_start': week_start,
-        'last_activity': last_log.created_at if last_log else None,
-        'last_action': last_log.action if last_log else '',
-        'last_action_label': action_labels.get(last_log.action, last_log.action) if last_log else '',
-        'is_active_this_week': bool(last_log and last_log.created_at >= week_start),
-    })

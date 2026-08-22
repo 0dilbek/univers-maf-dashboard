@@ -839,14 +839,6 @@ class CrocodileWord(models.Model):
     category = models.CharField(max_length=64, null=True, blank=True)
     difficulty = models.CharField(max_length=16, default="medium")
     is_active = models.BooleanField(default=True)
-    created_by = models.ForeignKey(
-        "krok.KrokAdminUser",
-        related_name="created_crocodile_words",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        db_column="created_by_id",
-    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
