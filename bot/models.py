@@ -813,3 +813,137 @@ class GroupSubscription(models.Model):
     class Meta:
         db_table = "group_subscriptions"
         managed = False
+
+
+class CrocodileProfile(models.Model):
+    id = models.AutoField(primary_key=True)
+    user = models.OneToOneField(User, related_name="crocodile_profile", on_delete=models.CASCADE)
+    rating = models.IntegerField(default=1000)
+    points = models.IntegerField(default=0)
+    games_count = models.IntegerField(default=0)
+    rounds_explained = models.IntegerField(default=0)
+    correct_answers = models.IntegerField(default=0)
+    wins = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "crocodile_profiles"
+        managed = False
+
+
+class CrocodileWord(models.Model):
+    id = models.AutoField(primary_key=True)
+    text = models.CharField(max_length=255, unique=True)
+    language = models.CharField(max_length=8, default="uz")
+    category = models.CharField(max_length=64, null=True, blank=True)
+    difficulty = models.CharField(max_length=16, default="medium")
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        "krok.KrokAdminUser",
+        related_name="created_crocodile_words",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="created_by_id",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "crocodile_words"
+        managed = False
+
+    def __str__(self):
+        return self.text
+
+
+class CrocodileChat(models.Model):
+    id = models.AutoField(primary_key=True)
+    chat_id = models.BigIntegerField(unique=True, db_index=True)
+    chat_type = models.CharField(max_length=32)
+    title = models.CharField(max_length=255, null=True, blank=True)
+    username = models.CharField(max_length=128, null=True, blank=True)
+    members_count = models.IntegerField(null=True, blank=True)
+    invite_link = models.CharField(max_length=512, null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    last_synced_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "crocodile_chats"
+        managed = False
+
+
+class CrocodileGame(models.Model):
+    id = models.AutoField(primary_key=True)
+    chat_id = models.BigIntegerField(db_index=True)
+    chat_type = models.CharField(max_length=32)
+    status = models.CharField(max_length=16, default="waiting", db_index=True)
+    category = models.CharField(max_length=64, null=True, blank=True)
+    starter = models.ForeignKey(User, related_name="started_crocodile_games", on_delete=models.CASCADE)
+    current_explainer = models.ForeignKey(User, related_name="explaining_crocodile_games", on_delete=models.CASCADE, null=True, blank=True)
+    current_word = models.ForeignKey(CrocodileWord, related_name="games", on_delete=models.CASCADE, null=True, blank=True)
+    round_number = models.IntegerField(default=0)
+    message_id = models.IntegerField(null=True, blank=True)
+    word_message_id = models.IntegerField(null=True, blank=True)
+    round_started_at = models.DateTimeField(null=True, blank=True)
+    claim_available_at = models.DateTimeField(null=True, blank=True)
+    last_activity_at = models.DateTimeField(null=True, blank=True)
+    last_correct_user = models.ForeignKey(User, related_name="last_correct_crocodile_games", on_delete=models.CASCADE, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "crocodile_games"
+        managed = False
+
+
+class CrocodileRound(models.Model):
+    id = models.AutoField(primary_key=True)
+    game = models.ForeignKey(CrocodileGame, related_name="rounds", on_delete=models.CASCADE)
+    word = models.ForeignKey(CrocodileWord, related_name="rounds", on_delete=models.CASCADE)
+    explainer = models.ForeignKey(User, related_name="explained_crocodile_rounds", on_delete=models.CASCADE)
+    winner = models.ForeignKey(User, related_name="won_crocodile_rounds", on_delete=models.CASCADE, null=True, blank=True)
+    round_number = models.IntegerField()
+    status = models.CharField(max_length=16, default="active")
+    started_at = models.DateTimeField(auto_now_add=True)
+    claim_available_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    answer_message_id = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = "crocodile_rounds"
+        managed = False
+
+
+class CrocodileGuess(models.Model):
+    id = models.AutoField(primary_key=True)
+    round = models.ForeignKey(CrocodileRound, related_name="guesses", on_delete=models.CASCADE)
+    user = models.ForeignKey(User, related_name="crocodile_guesses", on_delete=models.CASCADE)
+    message_id = models.IntegerField()
+    text = models.CharField(max_length=512)
+    is_correct = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "crocodile_guesses"
+        managed = False
+
+
+class CrocodileScore(models.Model):
+    id = models.AutoField(primary_key=True)
+    game = models.ForeignKey(CrocodileGame, related_name="scores", on_delete=models.CASCADE)
+    user = models.ForeignKey(User, related_name="crocodile_scores", on_delete=models.CASCADE)
+    points = models.IntegerField(default=0)
+    correct_answers = models.IntegerField(default=0)
+    rounds_explained = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "crocodile_scores"
+        managed = False
+        unique_together = (("game", "user"),)

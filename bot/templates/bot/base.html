@@ -326,6 +326,18 @@
                 <i class="bi bi-controller"></i> Faol O'yinlar
             </a>
         </div>
+        {% if show_crocodile %}
+        <div class="nav-item">
+            <a href="{% url 'crocodile' %}" class="nav-link {% if request.resolver_match.url_name == 'crocodile' %}active{% endif %}">
+                <i class="bi bi-chat-quote"></i> Krokodil
+            </a>
+        </div>
+        <div class="nav-item">
+            <a href="{% url 'krok_admins' %}" class="nav-link {% if request.resolver_match.url_name == 'krok_admins' or request.resolver_match.url_name == 'krok_admin_detail' %}active{% endif %}">
+                <i class="bi bi-person-gear"></i> Krok adminlar
+            </a>
+        </div>
+        {% endif %}
     </div>
 
     <div class="nav-section">
@@ -396,6 +408,14 @@
 </div>
 
 <div class="main-content">
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
     {% block content %}{% endblock %}
 </div>
 
@@ -426,5 +446,6 @@
         });
     });
 </script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

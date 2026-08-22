@@ -1,7 +1,8 @@
 from datetime import datetime, time, timedelta
 
+from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.db import transaction
 from django.db.models import Sum, Count, Q, Subquery, OuterRef, CharField, Exists
 from django.db.models.functions import Cast
@@ -9,14 +10,36 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
-from .models import User, BlockedUser, Profile, Transfer, VipUser, Para, Geroy, Chat, Giveaway, Game, GamePlayer, GamePhase, DiamondBuyStars, TransferPrice, GroupSubscription, BotErrorLog, ShopPrice, XCoinPrice, SubscriptionConfig
+from .models import (
+    User, BlockedUser, Profile, Transfer, VipUser, Para, Geroy, Chat, Giveaway,
+    Game, GamePlayer, GamePhase, DiamondBuyStars, TransferPrice, GroupSubscription,
+    BotErrorLog, ShopPrice, XCoinPrice, SubscriptionConfig, CrocodileProfile,
+    CrocodileWord, CrocodileChat, CrocodileGame, CrocodileRound,
+    CrocodileGuess, CrocodileScore,
+)
 from main.models import GroupOwner
+from .utils.time import cleanup_old_crocodile_guesses, get_week_start
 
 
 def _with_chat_title(queryset):
     chat_title_sq = Chat.objects.filter(chat_id=OuterRef('chat_id')).values('title')[:1]
     return queryset.annotate(chat_title=Subquery(chat_title_sq))
+
+
+def _require_feature(flag_name):
+    if not getattr(settings, flag_name, True):
+        raise Http404
+
+
+def _page(request, queryset, per_page=50):
+    return Paginator(queryset, per_page).get_page(request.GET.get('page'))
+
+
+def _stat_item(label, value, icon, color="#5288c1"):
+    return {"label": label, "value": value, "icon": icon, "color": color}
 
 
 @login_required
@@ -915,3 +938,271 @@ def cancel_transfer_price(request, price_id):
         tp.save()
         messages.success(request, "Savdo bekor qilindi.")
     return redirect('sales')
+
+
+@login_required
+def crocodile_panel(request):
+    _require_feature('SHOW_CROCODILE')
+    tab = request.GET.get('tab', 'games')
+    query = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '')
+
+    stats = [
+        _stat_item("Profillar", CrocodileProfile.objects.count(), "bi-person-check", "#71bafa"),
+        _stat_item("So'zlar", CrocodileWord.objects.count(), "bi-chat-quote", "#4dbe68"),
+        _stat_item("Chatlar", CrocodileChat.objects.count(), "bi-chat-dots", "#f5a623"),
+        _stat_item("O'yinlar", CrocodileGame.objects.count(), "bi-play-circle", "#ff7b7b"),
+    ]
+    context = {'tab': tab, 'query': query, 'status': status, 'stats': stats}
+
+    if tab == 'profiles':
+        items = CrocodileProfile.objects.select_related('user').order_by('-rating', '-points')
+        if query:
+            items = items.filter(
+                Q(user__full_name__icontains=query) |
+                Q(user__mention__icontains=query) |
+                Q(user__user_id__icontains=query)
+            )
+    elif tab == 'words':
+        items = CrocodileWord.objects.select_related('created_by').order_by('-is_active', 'text')
+        if status == 'active':
+            items = items.filter(is_active=True)
+        elif status == 'inactive':
+            items = items.filter(is_active=False)
+        if query:
+            items = items.filter(
+                Q(text__icontains=query) |
+                Q(category__icontains=query) |
+                Q(language__icontains=query)
+            )
+    elif tab == 'chats':
+        items = CrocodileChat.objects.order_by('-updated_at')
+        if status == 'active':
+            items = items.filter(is_active=True)
+        elif status == 'inactive':
+            items = items.filter(is_active=False)
+        if query:
+            items = items.filter(
+                Q(title__icontains=query) |
+                Q(username__icontains=query) |
+                Q(chat_id__icontains=query)
+            )
+    elif tab == 'rounds':
+        items = CrocodileRound.objects.select_related(
+            'game', 'word', 'explainer', 'winner'
+        ).order_by('-started_at')
+        if status:
+            items = items.filter(status=status)
+        if query:
+            items = items.filter(
+                Q(word__text__icontains=query) |
+                Q(explainer__full_name__icontains=query) |
+                Q(winner__full_name__icontains=query)
+            )
+    elif tab == 'guesses':
+        items = CrocodileGuess.objects.select_related('round', 'user').order_by('-created_at')
+        if status == 'correct':
+            items = items.filter(is_correct=True)
+        elif status == 'wrong':
+            items = items.filter(is_correct=False)
+        if query:
+            items = items.filter(
+                Q(text__icontains=query) |
+                Q(user__full_name__icontains=query) |
+                Q(user__mention__icontains=query)
+            )
+    elif tab == 'scores':
+        items = CrocodileScore.objects.select_related('game', 'user').order_by('-points', '-correct_answers')
+        if query:
+            items = items.filter(
+                Q(user__full_name__icontains=query) |
+                Q(user__mention__icontains=query) |
+                Q(user__user_id__icontains=query)
+            )
+    else:
+        tab = 'games'
+        items = CrocodileGame.objects.select_related(
+            'starter', 'current_explainer', 'current_word', 'last_correct_user'
+        ).order_by('-created_at')
+        if status:
+            items = items.filter(status=status)
+        if query:
+            items = items.filter(
+                Q(starter__full_name__icontains=query) |
+                Q(current_explainer__full_name__icontains=query) |
+                Q(current_word__text__icontains=query) |
+                Q(chat_id__icontains=query)
+            )
+        context['tab'] = tab
+        context['statuses'] = CrocodileGame.objects.values_list(
+            'status', flat=True
+        ).distinct().order_by('status')
+
+    context['items'] = _page(request, items)
+    if tab == 'guesses':
+        week_start = get_week_start()
+        context['week_start'] = week_start
+        context['old_guesses_count'] = CrocodileGuess.objects.filter(
+            created_at__lt=week_start,
+        ).count()
+    return render(request, 'bot/crocodile.html', context)
+
+
+@login_required
+@require_POST
+def crocodile_guesses_cleanup(request):
+    _require_feature('SHOW_CROCODILE')
+    count, week_start = cleanup_old_crocodile_guesses()
+    if count:
+        messages.success(
+            request,
+            f'{count} ta eski javob o\'chirildi '
+            f'({week_start.strftime("%d.%m.%Y")} dan oldin).',
+        )
+    else:
+        messages.info(request, 'Shu haftadan oldingi javoblar topilmadi.')
+
+    query = request.POST.get('q', '').strip()
+    status = request.POST.get('status', '').strip()
+    url = f"{redirect('crocodile').url}?tab=guesses"
+    if status:
+        url += f'&status={status}'
+    if query:
+        url += f'&q={query}'
+    return redirect(url)
+
+
+@login_required
+@require_POST
+def crocodile_word_delete(request, word_id):
+    _require_feature('SHOW_CROCODILE')
+    word = get_object_or_404(CrocodileWord, pk=word_id)
+    word_text = word.text
+    word.delete()
+    messages.success(request, f'"{word_text}" so\'zi o\'chirildi.')
+
+    query = request.POST.get('q', '').strip()
+    status = request.POST.get('status', '').strip()
+    url = f"{request.POST.get('next') or ''}".strip()
+    if url and not url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()}):
+        url = ''
+    if not url:
+        url = f"{redirect('crocodile').url}?tab=words"
+        if status:
+            url += f"&status={status}"
+        if query:
+            url += f"&q={query}"
+    return redirect(url)
+
+
+@login_required
+def krok_admins_list(request):
+    _require_feature('SHOW_CROCODILE')
+    from django.db.models import Max
+    from krok.models import KrokAdminLog, KrokAdminUser
+
+    week_start = get_week_start()
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        if username and password:
+            try:
+                admin = KrokAdminUser(username=username)
+                admin.set_password(password)
+                admin.save()
+                messages.success(request, f'"{username}" admini yaratildi.')
+            except Exception:
+                messages.error(request, f'"{username}" username allaqachon mavjud.')
+        return redirect('krok_admins')
+
+    query = request.GET.get('q', '').strip()
+    admins = KrokAdminUser.objects.annotate(
+        total_actions=Count('logs'),
+        last_activity=Max('logs__created_at'),
+    ).order_by('-created_at')
+    if query:
+        admins = admins.filter(username__icontains=query)
+
+    admins_page = Paginator(admins, 20).get_page(request.GET.get('page'))
+    today = timezone.now().date()
+    last_week_admins = KrokAdminUser.objects.filter(
+        logs__created_at__gte=week_start,
+    ).distinct()
+    return render(request, 'bot/krok_admins.html', {
+        'admins': admins_page,
+        'query': query,
+        'total': KrokAdminUser.objects.count(),
+        'active_count': KrokAdminUser.objects.filter(is_active=True).count(),
+        'today_actions': KrokAdminLog.objects.filter(created_at__date=today).count(),
+        'total_logs': KrokAdminLog.objects.count(),
+        'week_start': week_start,
+        'week_active_count': last_week_admins.count(),
+    })
+
+
+@login_required
+@require_POST
+def krok_admin_edit(request, pk):
+    _require_feature('SHOW_CROCODILE')
+    from krok.models import KrokAdminUser
+
+    admin = get_object_or_404(KrokAdminUser, pk=pk)
+    username = request.POST.get('username', '').strip()
+    password = request.POST.get('password', '')
+    is_active = request.POST.get('is_active') == 'on'
+    if username:
+        try:
+            admin.username = username
+            if password:
+                admin.set_password(password)
+            admin.is_active = is_active
+            admin.save()
+            messages.success(request, f'"{username}" admini yangilandi.')
+        except Exception:
+            messages.error(request, f'"{username}" username allaqachon mavjud.')
+    return redirect('krok_admins')
+
+
+@login_required
+@require_POST
+def krok_admin_delete(request, pk):
+    _require_feature('SHOW_CROCODILE')
+    from krok.models import KrokAdminUser
+
+    admin = get_object_or_404(KrokAdminUser, pk=pk)
+    name = admin.username
+    admin.delete()
+    messages.success(request, f'"{name}" admini o\'chirildi.')
+    return redirect('krok_admins')
+
+
+@login_required
+def krok_admin_detail(request, pk):
+    _require_feature('SHOW_CROCODILE')
+    from krok.models import KrokAdminLog, KrokAdminUser
+
+    krok_admin = get_object_or_404(KrokAdminUser, pk=pk)
+    action_filter = request.GET.get('action', '')
+    logs = KrokAdminLog.objects.filter(admin=krok_admin)
+    if action_filter:
+        logs = logs.filter(action=action_filter)
+    logs_page = Paginator(logs, 50).get_page(request.GET.get('page'))
+    all_logs = KrokAdminLog.objects.filter(admin=krok_admin)
+    last_log = all_logs.order_by('-created_at').first()
+    action_types = all_logs.values_list('action', flat=True).distinct().order_by('action')
+    action_labels = dict(KrokAdminLog.ACTION_CHOICES)
+    week_start = get_week_start()
+
+    return render(request, 'bot/krok_admin_detail.html', {
+        'krok_admin': krok_admin,
+        'logs': logs_page,
+        'action_filter': action_filter,
+        'action_types': [(action, action_labels.get(action, action)) for action in action_types],
+        'total_actions': all_logs.count(),
+        'action_labels': action_labels,
+        'week_start': week_start,
+        'last_activity': last_log.created_at if last_log else None,
+        'last_action': last_log.action if last_log else '',
+        'last_action_label': action_labels.get(last_log.action, last_log.action) if last_log else '',
+        'is_active_this_week': bool(last_log and last_log.created_at >= week_start),
+    })

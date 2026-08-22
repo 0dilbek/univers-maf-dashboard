@@ -1,0 +1,94 @@
+{% extends 'bot/base.html' %}
+{% block title %}Krokodil - MafiaDash{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-chat-quote me-2" style="color:#5288c1"></i>Krokodil</h1>
+    <p>So'zlar, chatlar, o'yinlar, raundlar va javoblar paneli</p>
+</div>
+
+<div class="row g-3 mb-4">
+    {% for stat in stats %}
+    <div class="col-6 col-xl-3"><div class="stat-card">
+        <div class="icon" style="background:{{ stat.color }}22;color:{{ stat.color }}"><i class="bi {{ stat.icon }}"></i></div>
+        <div class="value">{{ stat.value }}</div><div class="label">{{ stat.label }}</div>
+    </div></div>
+    {% endfor %}
+</div>
+
+<div class="tg-card p-3 mb-3">
+    <form class="d-flex gap-2 flex-wrap" method="get">
+        <input type="hidden" name="tab" value="{{ tab }}">
+        {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+        <input class="tg-search flex-grow-1" style="min-width:220px" name="q" value="{{ query }}" placeholder="Qidirish...">
+        <button class="tg-btn" type="submit"><i class="bi bi-search"></i> Qidirish</button>
+        {% if query or status %}<a class="tg-btn tg-btn-ghost" href="{% url 'crocodile' %}?tab={{ tab }}">Tozalash</a>{% endif %}
+    </form>
+</div>
+
+<div class="tg-card p-3 mb-3">
+    <div class="filter-tabs">
+        <a class="filter-tab {% if tab == 'games' %}active{% endif %}" href="?tab=games">O'yinlar</a>
+        <a class="filter-tab {% if tab == 'profiles' %}active{% endif %}" href="?tab=profiles">Profillar</a>
+        <a class="filter-tab {% if tab == 'words' %}active{% endif %}" href="?tab=words">So'zlar</a>
+        <a class="filter-tab {% if tab == 'chats' %}active{% endif %}" href="?tab=chats">Chatlar</a>
+        <a class="filter-tab {% if tab == 'rounds' %}active{% endif %}" href="?tab=rounds">Raundlar</a>
+        <a class="filter-tab {% if tab == 'guesses' %}active{% endif %}" href="?tab=guesses">Javoblar</a>
+        <a class="filter-tab {% if tab == 'scores' %}active{% endif %}" href="?tab=scores">Ballar</a>
+    </div>
+    {% if tab == 'games' and statuses %}<div class="filter-tabs mt-3">
+        <a class="filter-tab {% if not status %}active{% endif %}" href="?tab=games">Barchasi</a>
+        {% for item_status in statuses %}<a class="filter-tab {% if status == item_status %}active{% endif %}" href="?tab=games&status={{ item_status }}">{{ item_status }}</a>{% endfor %}
+    </div>{% elif tab == 'words' or tab == 'chats' %}<div class="filter-tabs mt-3">
+        <a class="filter-tab {% if not status %}active{% endif %}" href="?tab={{ tab }}">Barchasi</a>
+        <a class="filter-tab {% if status == 'active' %}active{% endif %}" href="?tab={{ tab }}&status=active">Aktiv</a>
+        <a class="filter-tab {% if status == 'inactive' %}active{% endif %}" href="?tab={{ tab }}&status=inactive">O'chirilgan</a>
+    </div>{% elif tab == 'guesses' %}<div class="filter-tabs mt-3">
+        <a class="filter-tab {% if not status %}active{% endif %}" href="?tab=guesses">Barchasi</a>
+        <a class="filter-tab {% if status == 'correct' %}active{% endif %}" href="?tab=guesses&status=correct">To'g'ri</a>
+        <a class="filter-tab {% if status == 'wrong' %}active{% endif %}" href="?tab=guesses&status=wrong">Xato</a>
+    </div>{% endif %}
+</div>
+
+{% if tab == 'guesses' and old_guesses_count %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center gap-3 flex-wrap">
+    <span><strong>{{ old_guesses_count }}</strong> ta javob {{ week_start|date:"d.m.Y" }} dan oldin saqlangan.</span>
+    <form method="post" action="{% url 'crocodile_guesses_cleanup' %}" onsubmit="return confirm('Eski javoblar o\'chirilsinmi?')">
+        {% csrf_token %}<input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="status" value="{{ status }}">
+        <button class="btn btn-sm btn-danger" type="submit"><i class="bi bi-trash"></i> Tozalash</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="tg-card"><div class="tg-card-header"><div class="title"><i class="bi bi-list-ul"></i> {{ items.paginator.count }} ta yozuv</div></div>
+<div class="tg-table-wrap"><table class="tg-table">
+{% if tab == 'profiles' %}
+<thead><tr><th>O'yinchi</th><th>Rating</th><th>Point</th><th>O'yin</th><th>Tushuntirdi</th><th>Topdi</th><th>G'alaba</th></tr></thead><tbody>
+{% for item in items %}<tr><td><a href="{% url 'user_detail' item.user.id %}">{{ item.user.full_name|default:item.user.mention }}</a><div class="user-id">{{ item.user.user_id }}</div></td><td>{{ item.rating }}</td><td>{{ item.points }}</td><td>{{ item.games_count }}</td><td>{{ item.rounds_explained }}</td><td>{{ item.correct_answers }}</td><td>{{ item.wins }}</td></tr>{% empty %}<tr><td colspan="7">Ma'lumot topilmadi</td></tr>{% endfor %}
+</tbody>{% elif tab == 'words' %}
+<thead><tr><th>So'z</th><th>Til</th><th>Kategoriya</th><th>Qiyinlik</th><th>Status</th><th>Qo'shgan</th><th>Yaratilgan</th><th></th></tr></thead><tbody>
+{% for item in items %}<tr><td><strong>{{ item.text }}</strong></td><td>{{ item.language }}</td><td>{{ item.category|default:"-" }}</td><td>{{ item.difficulty }}</td><td>{% if item.is_active %}<span class="tg-on">Aktiv</span>{% else %}<span class="tg-off">O'chirilgan</span>{% endif %}</td><td>{{ item.created_by.username|default:"Noma'lum" }}</td><td>{{ item.created_at|date:"d.m.Y H:i" }}</td><td><form method="post" action="{% url 'crocodile_word_delete' item.id %}" onsubmit="return confirm('So\'z o\'chirilsinmi?')">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="8">So'z topilmadi</td></tr>{% endfor %}
+</tbody>{% elif tab == 'chats' %}
+<thead><tr><th>Chat</th><th>ID</th><th>Tur</th><th>A'zolar</th><th>Status</th><th>Sync</th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{ item.title|default:item.username|default:"Nomsiz chat" }}</td><td><code>{{ item.chat_id }}</code></td><td>{{ item.chat_type }}</td><td>{{ item.members_count|default:"-" }}</td><td>{% if item.is_active %}<span class="tg-on">Aktiv</span>{% else %}<span class="tg-off">O'chirilgan</span>{% endif %}</td><td>{{ item.last_synced_at|date:"d.m.Y H:i"|default:"-" }}</td></tr>{% empty %}<tr><td colspan="6">Chat topilmadi</td></tr>{% endfor %}
+</tbody>{% elif tab == 'rounds' %}
+<thead><tr><th>O'yin</th><th>So'z</th><th>Tushuntiruvchi</th><th>G'olib</th><th>Raund</th><th>Status</th><th>Vaqt</th></tr></thead><tbody>
+{% for item in items %}<tr><td>#{{ item.game_id }}</td><td>{{ item.word.text }}</td><td>{{ item.explainer.full_name|default:item.explainer.mention }}</td><td>{{ item.winner.full_name|default:item.winner.mention|default:"-" }}</td><td>{{ item.round_number }}</td><td>{{ item.status }}</td><td>{{ item.started_at|date:"d.m.Y H:i" }}</td></tr>{% empty %}<tr><td colspan="7">Raund topilmadi</td></tr>{% endfor %}
+</tbody>{% elif tab == 'guesses' %}
+<thead><tr><th>Foydalanuvchi</th><th>Javob</th><th>Raund</th><th>Natija</th><th>Vaqt</th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{ item.user.full_name|default:item.user.mention }}</td><td>{{ item.text }}</td><td>#{{ item.round_id }}</td><td>{% if item.is_correct %}<span class="tg-on">To'g'ri</span>{% else %}<span class="tg-off">Xato</span>{% endif %}</td><td>{{ item.created_at|date:"d.m.Y H:i" }}</td></tr>{% empty %}<tr><td colspan="5">Javob topilmadi</td></tr>{% endfor %}
+</tbody>{% elif tab == 'scores' %}
+<thead><tr><th>O'yin</th><th>O'yinchi</th><th>Point</th><th>Topdi</th><th>Tushuntirdi</th><th>Yangilangan</th></tr></thead><tbody>
+{% for item in items %}<tr><td>#{{ item.game_id }}</td><td>{{ item.user.full_name|default:item.user.mention }}</td><td>{{ item.points }}</td><td>{{ item.correct_answers }}</td><td>{{ item.rounds_explained }}</td><td>{{ item.updated_at|date:"d.m.Y H:i" }}</td></tr>{% empty %}<tr><td colspan="6">Ball topilmadi</td></tr>{% endfor %}
+</tbody>{% else %}
+<thead><tr><th>Chat</th><th>Status</th><th>Boshlovchi</th><th>Tushuntiruvchi</th><th>So'z</th><th>Raund</th><th>Yaratilgan</th></tr></thead><tbody>
+{% for item in items %}<tr><td><code>{{ item.chat_id }}</code><div class="user-id">{{ item.chat_type }}</div></td><td>{{ item.status }}</td><td>{{ item.starter.full_name|default:item.starter.mention }}</td><td>{{ item.current_explainer.full_name|default:item.current_explainer.mention|default:"-" }}</td><td>{{ item.current_word.text|default:"-" }}</td><td>{{ item.round_number }}</td><td>{{ item.created_at|date:"d.m.Y H:i" }}</td></tr>{% empty %}<tr><td colspan="7">O'yin topilmadi</td></tr>{% endfor %}
+</tbody>{% endif %}
+</table></div></div>
+
+{% if items.has_other_pages %}<div class="tg-pagination">
+{% if items.has_previous %}<a class="tg-page-btn" href="?page={{ items.previous_page_number }}&tab={{ tab }}&q={{ query }}&status={{ status }}">‹</a>{% endif %}
+<span class="tg-page-btn active">{{ items.number }} / {{ items.paginator.num_pages }}</span>
+{% if items.has_next %}<a class="tg-page-btn" href="?page={{ items.next_page_number }}&tab={{ tab }}&q={{ query }}&status={{ status }}">›</a>{% endif %}
+</div>{% endif %}
+{% endblock %}

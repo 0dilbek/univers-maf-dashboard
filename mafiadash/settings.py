@@ -6,9 +6,19 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
+
+def _env_bool(name, default=False):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
+
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-pt0s^+9uv*!nw6t+!!-jr!*e#&a)uo^6a91q^*!v_557_w1bz2')
 
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+
+# Krokodil boshqaruv qismlarini markazlashgan holda yoqish/o'chirish.
+SHOW_CROCODILE = _env_bool('SHOW_CROCODILE', True)
 
 ALLOWED_HOSTS = ['*']
 
@@ -22,6 +32,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'bot',
     'main',
+    'krok',
 ]
 
 MIDDLEWARE = [
@@ -47,6 +58,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'mafiadash.context_processors.feature_flags',
             ],
         },
     },
