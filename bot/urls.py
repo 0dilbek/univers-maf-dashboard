@@ -9,6 +9,7 @@ urlpatterns = [
     path('transfers/', views.transfers_list, name='transfers'),
     path('vip/', views.vip_list, name='vip'),
     path('top/', views.top_players, name='top'),
+    path('top/data/', views.top_players_data, name='top_data'),
     path('blocked/', views.blocked_list, name='blocked'),
     path('blocked/block/', views.block_user, name='block_user'),
     path('blocked/unblock/<int:blocked_id>/', views.unblock_user, name='unblock_user'),

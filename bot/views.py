@@ -1,6 +1,8 @@
 from datetime import datetime, time, timedelta
+import logging
 
 from django.conf import settings
+from django.core.cache import cache
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import Http404, JsonResponse
 from django.db import transaction
@@ -11,7 +13,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .models import (
     User, BlockedUser, Profile, Transfer, VipUser, Para, Geroy, Chat, Giveaway,
@@ -22,6 +24,18 @@ from .models import (
 )
 from main.models import GroupOwner
 from .utils.time import cleanup_old_crocodile_guesses, get_week_start
+from .utils.top_players import (
+    DEFAULT_TOP_PLAYER_PERIOD,
+    TOP_PLAYER_PERIODS,
+    calculate_and_cache_top_players,
+    get_cached_top_players,
+    normalize_period,
+    paginate_top_players,
+    top_players_lock_key,
+)
+
+
+logger = logging.getLogger(__name__)
 
 
 def _with_chat_title(queryset):
@@ -241,11 +255,59 @@ def vip_list(request):
 
 @login_required
 def top_players(request):
-    profiles = Profile.objects.select_related('user').order_by('-wins')
-    paginator = Paginator(profiles, 50)
-    page = request.GET.get('page')
-    profiles = paginator.get_page(page)
-    return render(request, 'bot/top.html', {'profiles': profiles})
+    period = normalize_period(request.GET.get('period', DEFAULT_TOP_PLAYER_PERIOD))
+    try:
+        page_number = max(1, int(request.GET.get('page', 1)))
+    except (TypeError, ValueError):
+        page_number = 1
+
+    cached_payload = get_cached_top_players(period)
+    initial_payload = None
+    if cached_payload is not None:
+        initial_payload = paginate_top_players(cached_payload, page_number, cache_hit=True)
+
+    return render(request, 'bot/top.html', {
+        'period_options': TOP_PLAYER_PERIODS,
+        'selected_period': period,
+        'selected_page': page_number,
+        'initial_payload': initial_payload,
+    })
+
+
+@login_required
+@require_GET
+def top_players_data(request):
+    period = normalize_period(request.GET.get('period', DEFAULT_TOP_PLAYER_PERIOD))
+    try:
+        page_number = max(1, int(request.GET.get('page', 1)))
+    except (TypeError, ValueError):
+        page_number = 1
+
+    cached_payload = get_cached_top_players(period)
+    if cached_payload is not None:
+        return JsonResponse(paginate_top_players(cached_payload, page_number, cache_hit=True))
+
+    lock_key = top_players_lock_key(period)
+    lock_timeout = getattr(settings, 'TOP_PLAYERS_CACHE_LOCK_TIMEOUT', 120)
+    if not cache.add(lock_key, True, timeout=lock_timeout):
+        return JsonResponse({
+            'status': 'calculating',
+            'message': 'Statistika boshqa so\'rovda hisoblanmoqda.',
+            'retry_after_ms': 1000,
+        }, status=202)
+
+    try:
+        payload = calculate_and_cache_top_players(period)
+    except Exception:
+        logger.exception("Top o'yinchilar statistikasini hisoblashda xato")
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Statistikani hisoblab bo\'lmadi. Qayta urinib ko\'ring.',
+        }, status=500)
+    finally:
+        cache.delete(lock_key)
+
+    return JsonResponse(paginate_top_players(payload, page_number, cache_hit=False))
 
 
 @login_required

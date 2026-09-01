@@ -107,6 +107,18 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
+# Top o'yinchilar hisobini va boshqa mavjud panel ma'lumotlarini keshlash.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'mafiadash-default-cache',
+        'TIMEOUT': 900,
+        'OPTIONS': {'MAX_ENTRIES': 500},
+    }
+}
+TOP_PLAYERS_CACHE_TIMEOUT = int(os.environ.get('TOP_PLAYERS_CACHE_TIMEOUT', '900'))
+TOP_PLAYERS_CACHE_LOCK_TIMEOUT = int(os.environ.get('TOP_PLAYERS_CACHE_LOCK_TIMEOUT', '120'))
+
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'

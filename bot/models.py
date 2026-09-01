@@ -384,7 +384,7 @@ class Game(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     message_id = models.BigIntegerField()
     phase = models.CharField(max_length=10, default="waiting")  # waiting / night / day / end
-    mode = models.CharField(max_length=20, default="classic")
+    mode = models.CharField(max_length=64, default="classic")
     bot_id = models.BigIntegerField(null=True)
 
     class Meta:

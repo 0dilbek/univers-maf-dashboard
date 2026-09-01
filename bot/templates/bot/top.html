@@ -2,58 +2,280 @@
 {% block title %}Top O'yinchilar - MafiaDash{% endblock %}
 
 {% block content %}
+<style>
+    .top-toolbar { padding: 14px 16px; margin-bottom: 16px; }
+    .top-meta {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .top-meta-copy { color: #708499; font-size: .83rem; }
+    .cache-status {
+        display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+        border: 1px solid #2b3a4a; border-radius: 999px; color: #708499;
+        background: #1c2631; font-size: .76rem; white-space: nowrap;
+    }
+    .cache-status.cached { color: #4dbe68; border-color: #28563a; background: #183425; }
+    .calculation-state {
+        min-height: 330px; padding: 52px 20px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+    }
+    .calculation-orbit {
+        width: 72px; height: 72px; border: 3px solid #2b3a4a;
+        border-top-color: #71bafa; border-right-color: #5288c1;
+        border-radius: 50%; position: relative; animation: top-spin .9s linear infinite;
+    }
+    .calculation-orbit::after {
+        content: ""; position: absolute; inset: 16px; border-radius: 50%;
+        background: radial-gradient(circle, #71bafa 0 18%, #2b5278 20% 45%, transparent 47%);
+        animation: top-pulse 1.25s ease-in-out infinite;
+    }
+    .calculation-title { margin-top: 20px; color: #f5f5f5; font-size: 1rem; font-weight: 650; }
+    .calculation-copy { margin-top: 5px; color: #708499; font-size: .84rem; }
+    .calculation-dots span { animation: top-dot 1.2s infinite; opacity: .25; }
+    .calculation-dots span:nth-child(2) { animation-delay: .15s; }
+    .calculation-dots span:nth-child(3) { animation-delay: .3s; }
+    .top-error { min-height: 260px; padding: 48px 20px; text-align: center; color: #adb5bd; }
+    .top-error i { display: block; margin-bottom: 10px; color: #f44336; font-size: 2rem; }
+    @keyframes top-spin { to { transform: rotate(360deg); } }
+    @keyframes top-pulse { 50% { transform: scale(.7); opacity: .55; } }
+    @keyframes top-dot { 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+        .calculation-orbit, .calculation-orbit::after, .calculation-dots span { animation: none; }
+    }
+</style>
+
 <div class="page-header">
     <h1><i class="bi bi-trophy me-2" style="color:#f5a623"></i>Top O'yinchilar</h1>
-    <p>G'alabalar soni bo'yicha reyting</p>
+    <p>O'yinlarda to'plangan jami ball bo'yicha global reyting</p>
+</div>
+
+<div class="tg-card top-toolbar">
+    <div class="top-meta">
+        <div class="top-meta-copy">Davr Toshkent vaqti (UTC+5) bo'yicha hisoblanadi.</div>
+        <div class="cache-status" id="cacheStatus" aria-live="polite">
+            <i class="bi bi-hourglass-split"></i><span>Tekshirilmoqda</span>
+        </div>
+    </div>
+    <nav class="filter-tabs" aria-label="Statistika davri">
+        {% for key, label in period_options %}
+        <a href="{% url 'top' %}?period={{ key }}"
+           class="filter-tab {% if selected_period == key %}active{% endif %}"
+           {% if selected_period == key %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
 </div>
 
 <div class="tg-card">
-    <div class="tg-table-wrap"><table class="tg-table">
-        <thead>
-            <tr><th>#</th><th>Foydalanuvchi</th><th>G'alaba</th><th>O'yinlar</th><th>Dollar</th><th>Diamond</th></tr>
-        </thead>
-        <tbody>
-            {% for p in profiles %}
-            <tr>
-                <td>
-                    {% with forloop.counter|add:profiles.start_index|add:"-1" as rank %}
-                        {% if rank == 1 %}🥇{% elif rank == 2 %}🥈{% elif rank == 3 %}🥉
-                        {% else %}<span class="rank-badge">{{ rank }}</span>{% endif %}
-                    {% endwith %}
-                </td>
-                <td>
-                    <div class="user-info">
-                        <div class="user-avatar">{{ p.user.full_name|default:p.user.mention|striptags|slice:":1"|upper }}</div>
-                        <a href="{% url 'user_detail' p.user.id %}" class="user-name">{{ p.user.full_name|default:p.user.mention|striptags|truncatechars:20 }}</a>
-                    </div>
-                </td>
-                <td><span class="tg-badge tg-badge-win">🏆 {{ p.wins }}</span></td>
-                <td style="color:#708499">{{ p.games_count }}</td>
-                <td><span class="tg-badge tg-badge-dollar">💵 {{ p.dollar }}</span></td>
-                <td><span class="tg-badge tg-badge-diamond">💎 {{ p.diamond }}</span></td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="6" style="text-align:center;color:#708499;padding:32px">Ma'lumot yo'q</td></tr>
-            {% endfor %}
-        </tbody>
-    </table></div>
+    <div id="calculationState" class="calculation-state" role="status" {% if initial_payload %}hidden{% endif %}>
+        <div class="calculation-orbit" aria-hidden="true"></div>
+        <div class="calculation-title">Statistika hisoblanmoqda<span class="calculation-dots"><span>.</span><span>.</span><span>.</span></span></div>
+        <div class="calculation-copy">Bu davr hali keshda yo'q. O'yinlar va ballar yig'ilmoqda.</div>
+    </div>
+
+    <div id="topError" class="top-error" hidden>
+        <i class="bi bi-exclamation-circle"></i>
+        <div id="topErrorMessage">Statistikani yuklab bo'lmadi.</div>
+        <button type="button" class="tg-btn tg-btn-sm mt-3" id="retryButton">Qayta urinish</button>
+    </div>
+
+    <div id="topResults" {% if not initial_payload %}hidden{% endif %}>
+        <div class="tg-card-header">
+            <div class="title"><i class="bi bi-bar-chart" style="color:#5288c1"></i><span id="resultSummary"></span></div>
+            <span id="calculatedAt" style="font-size:.76rem;color:#708499"></span>
+        </div>
+        <div class="tg-table-wrap">
+            <table class="tg-table" style="min-width:820px">
+                <thead>
+                    <tr>
+                        <th>#</th><th>Foydalanuvchi</th><th>Ball</th><th>O'yinlar</th>
+                        <th>G'alaba</th><th>Dollar</th><th>Diamond</th>
+                    </tr>
+                </thead>
+                <tbody id="topPlayersBody"></tbody>
+            </table>
+        </div>
+        <div id="emptyState" hidden style="text-align:center;color:#708499;padding:42px 20px">
+            <i class="bi bi-controller" style="display:block;font-size:2rem;margin-bottom:8px"></i>
+            Bu davrda o'yinlar topilmadi.
+        </div>
+    </div>
 </div>
 
-{% if profiles.has_other_pages %}
-<div class="tg-pagination">
-    {% if profiles.has_previous %}
-    <a class="tg-page-btn" href="?page={{ profiles.previous_page_number }}"><i class="bi bi-chevron-left"></i></a>
-    {% endif %}
-    {% for num in profiles.paginator.page_range %}
-        {% if profiles.number == num %}
-        <span class="tg-page-btn active">{{ num }}</span>
-        {% elif num > profiles.number|add:'-3' and num < profiles.number|add:'3' %}
-        <a class="tg-page-btn" href="?page={{ num }}">{{ num }}</a>
-        {% endif %}
-    {% endfor %}
-    {% if profiles.has_next %}
-    <a class="tg-page-btn" href="?page={{ profiles.next_page_number }}"><i class="bi bi-chevron-right"></i></a>
-    {% endif %}
-</div>
-{% endif %}
+<div class="tg-pagination" id="topPagination"></div>
+<noscript><div class="tg-card mt-3" style="padding:16px;color:#f5a623">Statistikani hisoblash uchun JavaScript yoqilgan bo'lishi kerak.</div></noscript>
+{{ initial_payload|json_script:"top-players-initial-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const selectedPeriod = "{{ selected_period|escapejs }}";
+    const selectedPage = {{ selected_page }};
+    const dataUrl = "{% url 'top_data' %}";
+    const userDetailUrl = "{% url 'user_detail' 0 %}";
+    const initialData = JSON.parse(document.getElementById('top-players-initial-data').textContent);
+    const calculationState = document.getElementById('calculationState');
+    const results = document.getElementById('topResults');
+    const error = document.getElementById('topError');
+    const cacheStatus = document.getElementById('cacheStatus');
+    const body = document.getElementById('topPlayersBody');
+    const emptyState = document.getElementById('emptyState');
+    const pagination = document.getElementById('topPagination');
+    const numberFormat = new Intl.NumberFormat('uz-UZ');
+
+    function makeElement(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+    }
+
+    function playerName(player) {
+        return player.name || player.mention || String(player.telegram_id || "Noma'lum");
+    }
+
+    function medal(rank) {
+        if (rank === 1) return '🥇';
+        if (rank === 2) return '🥈';
+        if (rank === 3) return '🥉';
+        return String(rank);
+    }
+
+    function appendBadge(cell, className, icon, value) {
+        cell.appendChild(makeElement('span', `tg-badge ${className}`, `${icon} ${numberFormat.format(value)}`));
+    }
+
+    function renderRow(player) {
+        const row = document.createElement('tr');
+        const rankCell = document.createElement('td');
+        if (player.rank <= 3) {
+            rankCell.textContent = medal(player.rank);
+        } else {
+            rankCell.appendChild(makeElement('span', 'rank-badge', medal(player.rank)));
+        }
+        row.appendChild(rankCell);
+
+        const userCell = document.createElement('td');
+        const info = makeElement('div', 'user-info');
+        const name = playerName(player);
+        const firstLetter = Array.from(name.trim())[0] || '?';
+        info.appendChild(makeElement('div', 'user-avatar', firstLetter.toUpperCase()));
+        const copy = document.createElement('div');
+        const link = makeElement('a', 'user-name', name);
+        link.href = userDetailUrl.replace('/0/', `/${player.user_pk}/`);
+        copy.appendChild(link);
+        copy.appendChild(makeElement('div', 'user-id', player.mention || `ID: ${player.telegram_id}`));
+        info.appendChild(copy);
+        userCell.appendChild(info);
+        row.appendChild(userCell);
+
+        const scoreCell = document.createElement('td');
+        appendBadge(scoreCell, 'tg-badge-win', '🏆', player.score);
+        row.appendChild(scoreCell);
+
+        row.appendChild(makeElement('td', '', numberFormat.format(player.played)));
+        const winsCell = makeElement('td', '', numberFormat.format(player.wins));
+        winsCell.style.color = '#4dbe68';
+        row.appendChild(winsCell);
+
+        const dollarCell = document.createElement('td');
+        appendBadge(dollarCell, 'tg-badge-dollar', '💵', player.dollar);
+        row.appendChild(dollarCell);
+        const diamondCell = document.createElement('td');
+        appendBadge(diamondCell, 'tg-badge-diamond', '💎', player.diamond);
+        row.appendChild(diamondCell);
+        return row;
+    }
+
+    function pageHref(page) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('period', selectedPeriod);
+        url.searchParams.set('page', page);
+        return `${url.pathname}?${url.searchParams.toString()}`;
+    }
+
+    function pageButton(page, label, active = false) {
+        const element = makeElement(active ? 'span' : 'a', `tg-page-btn${active ? ' active' : ''}`, label);
+        if (!active) element.href = pageHref(page);
+        return element;
+    }
+
+    function renderPagination(pageInfo) {
+        pagination.replaceChildren();
+        if (pageInfo.num_pages <= 1) return;
+        if (pageInfo.has_previous) pagination.appendChild(pageButton(pageInfo.previous_page, '‹'));
+
+        const pages = new Set([1, pageInfo.num_pages]);
+        for (let page = Math.max(1, pageInfo.page - 2); page <= Math.min(pageInfo.num_pages, pageInfo.page + 2); page++) {
+            pages.add(page);
+        }
+        let previous = 0;
+        [...pages].sort((a, b) => a - b).forEach(page => {
+            if (previous && page - previous > 1) pagination.appendChild(makeElement('span', 'tg-page-btn', '…'));
+            pagination.appendChild(pageButton(page, String(page), page === pageInfo.page));
+            previous = page;
+        });
+        if (pageInfo.has_next) pagination.appendChild(pageButton(pageInfo.next_page, '›'));
+    }
+
+    function showResults(data) {
+        calculationState.hidden = true;
+        error.hidden = true;
+        results.hidden = false;
+        body.replaceChildren(...data.items.map(renderRow));
+        body.closest('.tg-table-wrap').hidden = data.items.length === 0;
+        emptyState.hidden = data.items.length !== 0;
+        document.getElementById('resultSummary').textContent = `${data.period_label}: ${numberFormat.format(data.pagination.total)} o'yinchi`;
+        const calculated = new Date(data.calculated_at);
+        document.getElementById('calculatedAt').textContent = Number.isNaN(calculated.getTime())
+            ? ''
+            : `Yangilandi: ${calculated.toLocaleString('uz-UZ')}`;
+        cacheStatus.classList.toggle('cached', data.cache_hit);
+        cacheStatus.querySelector('i').className = data.cache_hit ? 'bi bi-database-check' : 'bi bi-check2-circle';
+        cacheStatus.querySelector('span').textContent = data.cache_hit ? 'Keshdan olindi' : 'Hisoblandi va keshlangan';
+        renderPagination(data.pagination);
+    }
+
+    function showError(message) {
+        calculationState.hidden = true;
+        results.hidden = true;
+        error.hidden = false;
+        pagination.replaceChildren();
+        document.getElementById('topErrorMessage').textContent = message || "Statistikani yuklab bo'lmadi.";
+        cacheStatus.classList.remove('cached');
+        cacheStatus.querySelector('i').className = 'bi bi-exclamation-circle';
+        cacheStatus.querySelector('span').textContent = 'Xatolik';
+    }
+
+    async function loadData() {
+        calculationState.hidden = false;
+        results.hidden = true;
+        error.hidden = true;
+        cacheStatus.classList.remove('cached');
+        cacheStatus.querySelector('i').className = 'bi bi-calculator';
+        cacheStatus.querySelector('span').textContent = 'Hisoblanmoqda';
+
+        const params = new URLSearchParams({period: selectedPeriod, page: String(selectedPage)});
+        try {
+            const response = await fetch(`${dataUrl}?${params}`, {
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                credentials: 'same-origin',
+            });
+            const data = await response.json();
+            if (response.status === 202 || data.status === 'calculating') {
+                window.setTimeout(loadData, Math.max(500, data.retry_after_ms || 1000));
+                return;
+            }
+            if (!response.ok || data.status !== 'ready') throw new Error(data.message || 'Server xatosi');
+            showResults(data);
+        } catch (requestError) {
+            showError(requestError.message);
+        }
+    }
+
+    document.getElementById('retryButton').addEventListener('click', loadData);
+    if (initialData) showResults(initialData);
+    else loadData();
+})();
+</script>
 {% endblock %}
