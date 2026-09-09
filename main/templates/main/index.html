@@ -8,8 +8,7 @@
     <meta name="description" content="BloodyMafia Telegram o‘yini uchun to‘liq qo‘llanma: qoidalar, rollar, rejimlar va buyruqlar.">
     <title>BloodyMafia — Shahar uxlamaydi</title>
     <link rel="preload" href="{% static 'main/images/bloody-mafia-hero.png' %}" as="image" fetchpriority="high">
-    <link rel="stylesheet" href="{% static 'main/landing.css' %}">
-    <style>.brand .brand-logo { display:block; width:76px; height:76px; object-fit:contain; mix-blend-mode:screen; flex-shrink:0; } @media(max-width:600px) { .brand .brand-logo { width:62px; height:62px; } }</style>
+    <style>{% include 'main/includes/landing_styles.html' %}</style>
 </head>
 <body>
     <svg class="svg-sprite" aria-hidden="true">
@@ -38,60 +37,59 @@
             <a href="#premium">Premium</a>
             <a href="#qanday">Qanday o‘ynaladi</a>
             <a href="#rejimlar">Rejimlar</a>
+            <a href="#rollar">Rollar</a>
             <a href="#buyruqlar">Buyruqlar</a>
             <a href="#obuna">Obuna</a>
         </nav>
         <div class="header-actions">
             <a class="owner-link" href="{% url 'owner_login' %}">Guruh kabineti</a>
             <a class="button button-small" href="https://t.me/bloodymafiauzbot?startgroup=true" target="_blank" rel="noopener">Botni qo‘shish <svg><use href="#i-arrow"/></svg></a>
-            <button class="menu-button" type="button" aria-label="Menyuni ochish" aria-expanded="false" data-menu-button><svg><use href="#i-menu"/></svg></button>
+            <button class="menu-button" type="button" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="mobile-navigation" data-menu-button><svg><use href="#i-menu"/></svg></button>
         </div>
     </header>
 
-    <div class="mobile-panel" data-mobile-panel aria-hidden="true">
-        <a href="#premium">Premium imkoniyatlar</a><a href="#qanday">Qanday o‘ynaladi</a><a href="#rejimlar">Rejimlar</a><a href="#buyruqlar">Buyruqlar</a><a href="#obuna">Obuna</a><a href="#savollar">Savollar</a>
+    <div class="mobile-panel" data-mobile-panel id="mobile-navigation" aria-hidden="true">
+        <a href="#premium">Premium imkoniyatlar</a><a href="#qanday">Qanday o‘ynaladi</a><a href="#rejimlar">Rejimlar</a><a href="#rollar">Rollar</a><a href="#buyruqlar">Buyruqlar</a><a href="#obuna">Obuna</a><a href="#savollar">Savollar</a>
         <a href="{% url 'owner_login' %}">Guruh kabineti</a>
     </div>
 
     <main id="top">
-        <section class="hero">
-            <div class="hero-art" role="img" aria-label="Sirli Mafia o‘yini stoli"></div>
-            <div class="hero-shade"></div>
-            <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
-            <div class="hero-content reveal">
-                <div class="eyebrow"><span class="live-dot"></span> Telegramdagi jonli Mafia olami</div>
-                <h1>Shahar uxlaydi.<br><em>O‘yin boshlanadi.</em></h1>
-                <p>Do‘stlaringizni bir guruhga jamlang. Bot boshlovchilik qiladi, rollarni maxfiy tarqatadi va har bir qaroringizni keskin sarguzashtga aylantiradi.</p>
-                <div class="hero-actions">
-                    <a class="button button-primary" href="https://t.me/bloodymafiauzbot?startgroup=true" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg> Guruhga qo‘shish</a>
-                    <a class="button button-ghost" href="#qanday">Qoidalarni ko‘rish <svg><use href="#i-arrow"/></svg></a>
+        <section class="hero night-section">
+            <div class="hero-inner">
+                <div class="hero-content">
+                    <div class="eyebrow"><span class="live-dot"></span> Telegramdagi Mafia olami</div>
+                    <h1>Shahar uxlaydi.<br><em>O‘yin boshlanadi.</em></h1>
+                    <p>Do‘stlaringiz — bir shahar. Har kimning o‘z siri bor. Kimga ishonishni siz hal qilasiz.</p>
+                    <div class="hero-actions">
+                        <a class="button button-primary" href="https://t.me/bloodymafiauzbot?startgroup=true" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg> Guruhga qo‘shish</a>
+                        <a class="button button-ghost" href="#qanday">Qanday o‘ynaladi <svg><use href="#i-arrow"/></svg></a>
+                    </div>
+                    <div class="hero-proof"><span><b>10</b> o‘yin rejimi</span><span><b>28 rol + geroy</b></span><span>Bir botda.</span></div>
                 </div>
-                <div class="hero-proof">
-                    <div class="avatar-stack" aria-hidden="true"><span>🤵🏻</span><span>🕵🏼</span><span>👨🏼‍⚕️</span><span>🧟</span></div>
-                    <div><strong>28 rol + geroy</strong><small>Har o‘yinda yangi ssenariy</small></div>
-                </div>
-            </div>
-            <div class="game-console reveal delay-2" aria-label="O‘yin namunasi">
-                <div class="console-top"><span class="console-icon">BM</span><div><strong>BloodyMafia</strong><small>bot · hozir faol</small></div><span class="dots">•••</span></div>
-                <div class="console-body">
-                    <div class="message bot-message"><span class="message-kicker">🌙 1-tun</span><b>Shahar uyquga ketdi...</b><p>Maxsus rollar, shaxsiy xabaringizni tekshiring.</p></div>
-                    <div class="role-secret"><span class="role-orbit"></span><div class="secret-icon">🕵🏼</div><small>SIZNING ROLINGIZ</small><b>Komissar</b><p>Mafiyani toping va shaharni himoya qiling.</p></div>
-                    <div class="players-online"><span><i></i> 12 o‘yinchi tayyor</span><b>00:28</b></div>
+                <div class="hero-gallery" aria-label="Bloody Mafia foto devori">
+                    <figure class="photo-frame hero-photo" data-tilt>
+                        <span class="photo-pin" aria-hidden="true"></span>
+                        <div class="photo-print"><img src="{% static 'main/images/bloody-mafia-hero.png' %}" alt="Mafia o‘yini uchun yig‘ilgan sirli shahar ahli" fetchpriority="high" width="1536" height="1024"></div>
+                        <figcaption><span>01 / TUNGI SHAHAR</span><b>Hamma ham ko‘ringanidek emas.</b></figcaption>
+                    </figure>
+                    <div class="club-pass" data-tilt aria-label="Bloody Mafia klubi">
+                        <div class="pass-face"><span class="pass-top">BLOODY MAFIA CLUB <i></i></span><div class="pass-content">{% include 'main/includes/brand_logo.html' %}<div><small>O‘YIN SIZDAN BOSHLANADI</small><b>Shaharga<br>xush kelibsiz.</b><span>PREMIUM · TELEGRAM</span></div></div><div class="pass-bottom"><span class="pass-seal"></span><span>THE CITY IS YOURS</span><span class="pass-bars"></span></div></div>
+                    </div>
                 </div>
             </div>
-            <a class="scroll-cue" href="#afzalliklar"><span></span>Pastga</a>
+            <a class="scroll-cue" href="#afzalliklar">Shahar bilan tanishing <span aria-hidden="true">↓</span></a>
         </section>
 
-        <section class="trust-strip" id="afzalliklar">
+        <section class="trust-strip day-section" id="afzalliklar">
             <div class="trust-item reveal"><span class="trust-icon"><svg><use href="#i-users"/></svg></span><div><strong>Bir guruh — bir shahar</strong><small>Do‘stlar bilan to‘liq avtomatik o‘yin</small></div></div>
             <div class="trust-item reveal delay-1"><span class="trust-icon"><svg><use href="#i-shield"/></svg></span><div><strong>Maxfiy va adolatli</strong><small>Rollar shaxsiy chatda, tasodifiy taqsimlanadi</small></div></div>
             <div class="trust-item reveal delay-2"><span class="trust-icon"><svg><use href="#i-spark"/></svg></span><div><strong>Har safar boshqacha</strong><small>Rejimlar, geroylar va maxsus hodisalar</small></div></div>
         </section>
 
-        <section class="premium-intro" id="premium">
+        <section class="premium-intro night-section" id="premium">
             <div class="premium-intro-copy reveal">
                 <span class="section-kicker">Bloody Premium</span>
-                <h2>Bu sahifa aynan<br><em>premium bot</em> haqida</h2>
+                <h2>Bir shahar.<br><em>Cheksiz ssenariylar.</em></h2>
                 <p><b>@bloodymafiauzbot</b> — guruh obunasi asosida ishlaydigan to‘liq BloodyMafia tajribasi. Free botdagi Classic va Baku chegarasidan tashqari, bu yerda barcha premium rejimlar, chuqur sozlamalar, iqtisod, VIP va Geroy tizimlari ochiladi.</p>
                 <div class="premium-links">
                     <a class="button button-primary" href="https://t.me/bloodymafiauzbot" target="_blank" rel="noopener">Premium botni ochish <svg><use href="#i-arrow"/></svg></a>
@@ -108,7 +106,7 @@
             </div>
         </section>
 
-        <section class="section how-section" id="qanday">
+        <section class="section how-section day-section" id="qanday">
             <div class="section-heading centered reveal">
                 <span class="section-kicker">Boshlash juda oson</span>
                 <h2>Bir daqiqada o‘yinga kiring</h2>
@@ -122,9 +120,9 @@
             <div class="tip-card reveal"><span class="tip-icon">!</span><p><b>Muhim:</b> har bir ishtirokchi botni shaxsiy chatda bir marta <code>/start</code> qilgan bo‘lishi kerak. Shunda bot maxfiy rol va tungi tanlovlarni yubora oladi.</p></div>
         </section>
 
-        <section class="section dark-section game-flow">
+        <section class="section game-flow night-section">
             <div class="section-heading split reveal"><div><span class="section-kicker">O‘yin anatomiyasi</span><h2>Har bir qaror<br>iz qoldiradi</h2></div><p>Tun — maxfiy harakatlar uchun. Kun — himoya, ayblov va ovoz uchun. To‘g‘ri jamoa qolguncha aylana davom etadi.</p></div>
-            <figure class="story-image reveal"><img src="{% static 'main/images/night-actions.png' %}" alt="Tunda bir vaqtda harakat qilayotgan Komissar, Mafia, Doktor va kuzatuvchi rol" loading="lazy"><figcaption><span>🌙 Tungi faza</span> Bot har bir faol rolga shaxsiy tanlov yuboradi; qarorlar bir-biriga ta’sir qilib, tonggi natijani yaratadi.</figcaption></figure>
+            <figure class="photo-frame story-image reveal" data-tilt><span class="photo-pin" aria-hidden="true"></span><div class="photo-print"><img src="{% static 'main/images/night-actions.png' %}" alt="Tunda bir vaqtda harakat qilayotgan Komissar, Mafia, Doktor va kuzatuvchi rol" loading="lazy"></div><figcaption><span>02 / TUNGI FAZA</span> Bot har bir faol rolga shaxsiy tanlov yuboradi; qarorlar bir-biriga ta’sir qilib, tonggi natijani yaratadi.</figcaption></figure>
             <div class="timeline" data-timeline>
                 <div class="timeline-track"><span class="timeline-progress"></span></div>
                 <article class="phase reveal active"><span class="phase-dot"><svg><use href="#i-users"/></svg></span><span class="phase-index">01</span><h3>Yig‘ilish</h3><p>O‘yinchilar maxsus havola orqali qo‘shiladi. Bot ro‘yxatni va tayyorgarlikni nazorat qiladi.</p></article>
@@ -135,9 +133,9 @@
             </div>
         </section>
 
-        <section class="section modes-section" id="rejimlar">
+        <section class="section modes-section day-section" id="rejimlar">
             <div class="section-heading split reveal"><div><span class="section-kicker">Bitta bot, ko‘p ssenariy</span><h2>O‘zingizga mos<br>rejimni tanlang</h2></div><p>Sokin klassikadan tortib, murakkab jamoaviy janglargacha. Rejimni guruh sozlamalarida o‘zgartirish mumkin.</p></div>
-            <figure class="modes-panorama reveal"><img src="{% static 'main/images/premium-modes.png' %}" alt="Classic, Bloody va Zombie premium rejimlari tasviri" loading="lazy"><figcaption><b>10 ta rejim — o‘n xil taktika.</b><span>Guruh admini rejimni <code>/sozlamalar</code> yoki web-kabinet orqali tanlaydi.</span></figcaption></figure>
+            <figure class="photo-frame modes-panorama reveal" data-tilt><span class="photo-pin" aria-hidden="true"></span><div class="photo-print"><img src="{% static 'main/images/premium-modes.png' %}" alt="Classic, Bloody va Zombie premium rejimlari tasviri" loading="lazy"></div><figcaption><b>10 ta rejim — o‘n xil taktika.</b><span>Guruh admini rejimni <code>/sozlamalar</code> yoki web-kabinet orqali tanlaydi.</span></figcaption></figure>
             <div class="exact-modes-grid">
                 <article class="exact-mode reveal"><span>01</span><div><b>Classic</b><p>Asosiy rollar va sof ijtimoiy deduksiya. Yangi o‘yinchilar uchun eng tushunarli boshlanish.</p></div></article>
                 <article class="exact-mode reveal delay-1"><span>02</span><div><b>Baku</b><p>Klassikadan kengroq rol tarkibi va faolroq tungi dinamika.</p></div></article>
@@ -153,8 +151,8 @@
             <div class="vs-note reveal"><span class="mode-icon blue">VS</span><div><b>VS — rejim ustidagi jamoaviy format</b><p><code>/vsgame</code> yoki <code>/vsgame2…6</code> tanlangan rejimni rangli jamoalar formatida boshlaydi. Bu Arena jamoa tizimi emas — Bloody premium botning o‘yin formatidir.</p></div></div>
         </section>
 
-        <section class="section roles-section" id="rollar">
-            <div class="section-heading centered reveal"><span class="section-kicker">28 rol va geroy tizimi</span><h2>Bugun siz kimsiz?</h2><p>Har rolning maqsadi va tungi qobiliyati boshqacha. Kartani bosib qisqa vazifani ko‘ring.</p></div>
+        <section class="section roles-section night-section" id="rollar">
+            <div class="section-heading centered reveal"><span class="section-kicker">28 rol va geroy tizimi</span><h2>Bugun siz kimsiz?</h2><p>Har rolning maqsadi va tungi qobiliyati boshqacha. Kartalarda rollarning vazifalari bilan tanishing.</p></div>
             <div class="role-filters reveal" role="group" aria-label="Rollar filtri">
                 <button class="active" data-role-filter="all">Barchasi <span>29</span></button>
                 <button data-role-filter="city">Shahar <span>10</span></button>
@@ -196,7 +194,7 @@
             <button class="show-roles" type="button" data-show-roles>Barcha rollarni ko‘rish <span>↓</span></button>
         </section>
 
-        <section class="section commands-section" id="buyruqlar">
+        <section class="section commands-section day-section" id="buyruqlar">
             <div class="section-heading split reveal"><div><span class="section-kicker">Foydalanuvchi buyruqlari</span><h2>Kerakli buyruq —<br>kerakli vaqtda</h2></div><p>Bu katalog Bloody premium foydalanuvchilari va guruh boshqaruviga kerak bo‘ladigan amaliy buyruqlarni vazifasi hamda ruxsat darajasi bilan birga tushuntiradi.</p></div>
             <div class="permission-legend reveal"><span><i class="perm-dot user"></i> Barcha foydalanuvchilar</span><span><i class="perm-dot group"></i> Guruh admini</span><span><i class="perm-dot mixed"></i> Guruhda sozlanadigan ruxsat</span><span><i class="perm-dot vip"></i> VIP/Maxsus shart</span></div>
             <div class="command-layout">
@@ -258,10 +256,10 @@
             </div>
         </section>
 
-        <section class="section economy-section">
+        <section class="section economy-section night-section">
             <div class="economy-card reveal">
                 <div class="economy-copy"><span class="section-kicker light-kicker">Premium ekotizim</span><h2>O‘yin tugaydi.<br>Rivojlanish davom etadi.</h2><p>G‘alaba va faollik profilingizni boyitadi. Dollar, olmos va XCoin orqali faol rollar, himoyalar va sovg‘alar bilan o‘z strategiyangizni quring. Geroyingizni kuchaytiring yoki marketda boshqa o‘yinchiga soting.</p><div class="economy-pills"><span>💵 Dollar</span><span>💎 Olmos</span><span>🪙 XCoin</span><span>⚜️ Geroy</span><span>♛ VIP</span></div><a class="text-link" href="https://t.me/bloodymafiauzbot" target="_blank" rel="noopener">Botda profilni ochish <svg><use href="#i-arrow"/></svg></a></div>
-                <figure class="economy-image"><img src="{% static 'main/images/premium-economy.png' %}" alt="BloodyMafia premium iqtisodi: Geroy, qalqon, olmos va XCoin" loading="lazy"></figure>
+                <figure class="photo-frame economy-image" data-tilt><span class="photo-pin" aria-hidden="true"></span><div class="photo-print"><img src="{% static 'main/images/premium-economy.png' %}" alt="BloodyMafia premium iqtisodi: Geroy, qalqon, olmos va XCoin" loading="lazy"></div><figcaption><span>04 / O‘YIN ORTIDAGI OLAM</span><b>Har bir g‘alaba — yangi imkoniyat.</b></figcaption></figure>
             </div>
             <div class="ecosystem-grid">
                 <article class="reveal"><span>💵</span><h3>Dollar</h3><p>Himoya, sirpanish va boshqa itemlar uchun kundalik o‘yin valyutasi.</p></article>
@@ -273,7 +271,7 @@
             </div>
         </section>
 
-        <section class="section subscription-section" id="obuna">
+        <section class="section subscription-section day-section" id="obuna">
             <div class="subscription-shell reveal">
                 <div class="subscription-copy"><span class="section-kicker">Guruh premium obunasi</span><h2>Bloody’ning barcha imkoniyatlarini guruhda oching</h2><p>Premium botda o‘yin boshlash uchun guruh obunasi kerak. Guruh balansiga olmos tushgach, yetarli miqdor avtomatik hisobdan yechilib, obuna muddati uzayadi.</p><div class="subscription-actions"><a class="button button-primary" href="https://t.me/Shirinbayev_suxrob" target="_blank" rel="noopener">Olmos do‘koni <svg><use href="#i-arrow"/></svg></a><a class="support-link" href="https://t.me/Shirinbayev_suxrob" target="_blank" rel="noopener">Yordam olish ↗</a></div></div>
                 <div class="subscription-steps">
@@ -286,7 +284,7 @@
             <div class="grace-note reveal"><span>30</span><div><b>30 kungacha qarzdorlik hisobi</b><p>Avval obuna olgan guruh muddati tugasa, qarz kunlari hisoblanadi. Keyingi to‘lov avval shu qarzni yopadi; 30 kun chegarasidan so‘ng o‘yin to‘xtaydi. Tekin alternativa: <a href="https://t.me/Bloodymafiarobot" target="_blank" rel="noopener">@Bloodymafiarobot</a>.</p></div></div>
         </section>
 
-        <section class="section faq-section" id="savollar">
+        <section class="section faq-section night-section" id="savollar">
             <div class="section-heading centered reveal"><span class="section-kicker">Savol qolmasin</span><h2>Ko‘p so‘raladigan savollar</h2></div>
             <div class="faq-list">
                 <details class="reveal"><summary>O‘yin uchun nechta odam kerak?<span>+</span></summary><p>Rol tarkibi rejimga va guruh sozlamasiga bog‘liq. Bot xona ochilganda yetarli o‘yinchi yig‘ilmagan bo‘lsa startni o‘zi cheklaydi; kichik guruh uchun Classic eng qulay.</p></details>
@@ -298,8 +296,8 @@
             </div>
         </section>
 
-        <section class="final-cta">
-            <div class="cta-noise"></div><span class="cta-card-shape one">♠</span><span class="cta-card-shape two">♦</span>
+        <section class="final-cta day-section">
+            <span class="cta-card-shape one" aria-hidden="true">♠</span><span class="cta-card-shape two" aria-hidden="true">♦</span>
             <div class="final-copy reveal"><span class="section-kicker light-kicker">Keyingi tun sizniki</span><h2>Shaharda kimga<br>ishonish mumkin?</h2><p>Premium botni guruhingizga qo‘shing, obunani faollashtiring va birinchi Bloody o‘yinini bugun boshlang.</p><a class="button button-light" href="https://t.me/bloodymafiauzbot?startgroup=true" target="_blank" rel="noopener"><span class="telegram-mark">➤</span> Telegramda boshlash <svg><use href="#i-arrow"/></svg></a></div>
         </section>
     </main>
@@ -311,6 +309,6 @@
         <div class="footer-bottom"><span>© {% now "Y" %} BloodyMafia. Barcha huquqlar himoyalangan.</span><span>Telegram uchun yaratilgan ijtimoiy deduksiya o‘yini.</span></div>
     </footer>
 
-    <script src="{% static 'main/landing.js' %}" defer></script>
+    <script>{% include 'main/includes/landing_script.html' %}</script>
 </body>
 </html>

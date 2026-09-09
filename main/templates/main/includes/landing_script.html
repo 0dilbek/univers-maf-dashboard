@@ -38,23 +38,53 @@
         if (window.innerWidth > 1080) setMenuState(false);
     }, { passive: true });
 
-    const revealItems = document.querySelectorAll('.reveal');
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-        });
-    }, { threshold: 0.12, rootMargin: '0px 0px -30px' });
-    revealItems.forEach((item) => revealObserver.observe(item));
-
-    const timeline = document.querySelector('[data-timeline]');
-    if (timeline) {
-        const timelineObserver = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) timeline.classList.add('in-view');
-        }, { threshold: 0.25 });
-        timelineObserver.observe(timeline);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if ('IntersectionObserver' in window && !reducedMotion.matches) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('visible', 'in-view');
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0, rootMargin: '0px 0px -20px' });
+        document.querySelectorAll('.reveal, [data-timeline]').forEach(item => observer.observe(item));
+        document.documentElement.classList.add('motion-ready');
+    } else {
+        document.querySelector('[data-timeline]')?.classList.add('in-view');
     }
+
+    document.querySelectorAll('[data-tilt]').forEach(surface => {
+        let frame = 0;
+        let pointer = null;
+        // Pointer movement adds depth without capturing native vertical scrolling.
+        const paint = () => {
+            frame = 0;
+            if (!pointer || reducedMotion.matches) return;
+            const rect = surface.getBoundingClientRect();
+            const x = Math.max(0, Math.min(1, (pointer.x - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (pointer.y - rect.top) / rect.height));
+            surface.style.setProperty('--tilt-x', `${(0.5 - y) * 7}deg`);
+            surface.style.setProperty('--tilt-y', `${(x - 0.5) * 9}deg`);
+            surface.style.setProperty('--light-x', `${x * 100}%`);
+        };
+        const move = event => {
+            if (!event.isPrimary || reducedMotion.matches) return;
+            pointer = { x: event.clientX, y: event.clientY };
+            if (!frame) frame = requestAnimationFrame(paint);
+        };
+        const reset = () => {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            pointer = null;
+            ['--tilt-x', '--tilt-y', '--light-x'].forEach(name => surface.style.removeProperty(name));
+        };
+        surface.addEventListener('pointermove', move, { passive: true });
+        surface.addEventListener('pointerdown', move, { passive: true });
+        surface.addEventListener('pointerleave', reset);
+        surface.addEventListener('pointercancel', reset);
+        surface.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') reset(); });
+        reducedMotion.addEventListener('change', reset);
+    });
 
     const rolesGrid = document.querySelector('[data-roles-grid]');
     const showRoles = document.querySelector('[data-show-roles]');
@@ -74,7 +104,10 @@
 
     filterButtons.forEach((button) => button.addEventListener('click', () => {
         const filter = button.dataset.roleFilter;
-        filterButtons.forEach((item) => item.classList.toggle('active', item === button));
+        filterButtons.forEach((item) => {
+            item.classList.toggle('active', item === button);
+            item.setAttribute('aria-pressed', String(item === button));
+        });
         rolesGrid?.querySelectorAll('[data-role]').forEach((card) => {
             card.classList.toggle('is-filtered', filter !== 'all' && card.dataset.role !== filter);
         });
@@ -88,7 +121,10 @@
     const commandPanels = document.querySelectorAll('[data-command-panel]');
     commandTabs.forEach((tab) => tab.addEventListener('click', () => {
         const selected = tab.dataset.commandTab;
-        commandTabs.forEach((item) => item.classList.toggle('active', item === tab));
+        commandTabs.forEach((item) => {
+            item.classList.toggle('active', item === tab);
+            item.setAttribute('aria-pressed', String(item === tab));
+        });
         commandPanels.forEach((panel) => panel.classList.toggle('active', panel.dataset.commandPanel === selected));
     }));
 
@@ -100,4 +136,8 @@
             });
         });
     });
+    [...filterButtons, ...commandTabs].forEach(button => {
+        button.setAttribute('aria-pressed', String(button.classList.contains('active')));
+    });
+    document.documentElement.classList.add('has-js');
 })();
