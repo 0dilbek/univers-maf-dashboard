@@ -3,121 +3,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10090c">
+    <meta name="theme-color" content="#090a0d">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ user.full_name|default:user.mention|striptags }} — BloodyMafia</title>
     <style>
-        :root {
-            --blood: #8e071c;
-            --red: #d20a22;
-            --ink: #21191d;
-            --muted: #786d73;
-            --paper: #faf6f3;
-            --line: #e8dfdd;
-            --serif: Georgia, 'Times New Roman', serif;
-            --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        }
+        :root { --blood: #ff344b; --red: #ee132f; --ink: #f2f2f5; --muted: #96969f; --paper: #090a0d; --line: #27282f; --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; --serif: var(--sans); }
         * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+        html { scroll-behavior: smooth; scroll-padding-top: 24px; }
         body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
         a { color: inherit; }
-        a:focus-visible { outline: 3px solid #de6e80; outline-offset: 5px; }
+        a:focus-visible { outline: 2px solid #ff5368; outline-offset: 5px; }
         h1, h2, p { margin-top: 0; }
-        .identity-stage {
-            min-height: 100vh;
-            min-height: 100svh;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
-            color: #fff7f3;
-            background: radial-gradient(ellipse at 50% 64%, #47111f 0, #1c0c13 38%, #10090c 75%);
-        }
-        .identity-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .18; background-image: repeating-linear-gradient(0deg, transparent 0 79px, #9b6e7a 80px, transparent 81px), repeating-linear-gradient(90deg, transparent 0 79px, #9b6e7a 80px, transparent 81px); mask-image: radial-gradient(ellipse, #000, transparent 70%); }
-        .profile-header { width: min(1280px, 100%); margin: 0 auto; padding: 26px 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-        .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: bold 21px var(--serif); }
-        .brand-mark { width: 39px; height: 42px; display: grid; place-items: center; border: 1px solid #b32c42; border-radius: 10px; color: #fff; background: linear-gradient(145deg, #ae102b, #650817); font: bold 14px var(--serif); letter-spacing: -1px; transform: rotate(-5deg); }
-        .brand small { display: block; margin-top: 5px; color: #b9a5ad; font: 10px var(--sans); letter-spacing: 1.8px; text-transform: uppercase; }
-        .home-link { font-size: 12px; text-decoration: none; color: #c6b5bc; }
-        .home-link span { margin-left: 16px; color: #f0d9df; font-size: 19px; }
+        .identity-stage { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; position: relative; isolation: isolate; overflow: clip; background: radial-gradient(ellipse at 53% 47%, #242127 0, #100e13 35%, #08090c 67%); }
+        .identity-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 83% 64%, #be062c18, transparent 40%); }
+        .profile-header { width: min(1200px, 100%); padding: 18px 36px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+        .brand { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+        .brand-logo { display: block; width: 76px; height: 76px; object-fit: contain; mix-blend-mode: screen; flex-shrink: 0; }
+        .brand-caption { display: grid; gap: 5px; padding-left: 16px; border-left: 1px solid #ffffff20; font-size: 12px; color: #e8e6eb; }
+        .brand-caption small { font: 9px var(--sans); color: #94919b; letter-spacing: 1.2px; text-transform: uppercase; }
+        .home-link { display: inline-flex; align-items: center; gap: 20px; color: #b4b2bb; text-decoration: none; font-size: 11px; padding: 10px 0; }
+        .home-link span { font-size: 18px; }
         .home-link:hover { color: white; }
-        .identity-center { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 24px 30px; position: relative; z-index: 1; }
-        .intro-copy { text-align: center; }
-        .eyebrow { display: block; font-size: 10px; line-height: 1.6; font-weight: 700; text-transform: uppercase; letter-spacing: 2.2px; color: var(--blood); }
-        .intro-copy .eyebrow { color: #d59aa9; }
-        .intro-copy p { margin: 13px 0 32px; font: 400 clamp(30px, 4vw, 44px)/1.15 var(--serif); letter-spacing: -1.5px; }
-        .identity-card { width: min(700px, 100%); color: var(--ink); border: 1px solid #f0d9d3; border-radius: 19px; background: #f7eee5; position: relative; overflow: hidden; box-shadow: 0 30px 80px #0006, 0 2px 0 #ffffff40 inset; }
-        .identity-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-radial-gradient(ellipse at 95% 65%, transparent 0 7px, #a16f5820 8px, transparent 9px 14px); mask-image: linear-gradient(90deg, transparent 30%, #000); }
-        .card-topline { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 28px; padding: 19px 0 16px; border-bottom: 1px solid #d6c6ba; font: 600 9px var(--sans); letter-spacing: 2px; }
-        .card-topline > span:first-child { display: flex; align-items: center; gap: 9px; color: var(--blood); font-size: 12px; letter-spacing: 1.8px; }
-        .card-suit { font-size: 23px; line-height: 1; }
-        .card-body { display: grid; grid-template-columns: 174px minmax(0, 1fr); gap: 30px; padding: 25px 28px 27px; position: relative; }
-        .portrait-panel { align-self: stretch; min-height: 214px; position: relative; isolation: isolate; display: grid; place-items: center; overflow: hidden; border-radius: 7px; background: radial-gradient(ellipse at 60% 30%, #a52842, #620b20 80%); color: #f4d4cd; }
-        .portrait-panel::before { content: ''; position: absolute; inset: 8px; border: 1px solid #ffffff26; border-radius: 3px; }
-        .portrait-initial { font: 400 92px var(--serif); padding-bottom: 10px; text-shadow: 0 6px 24px #21020a55; }
-        .portrait-corner { position: absolute; top: 17px; left: 17px; font: 9px monospace; letter-spacing: 1px; color: #e8adb9; }
-        .portrait-suit { position: absolute; font-size: 200px; line-height: 1; right: -49px; bottom: 0; opacity: .07; z-index: -1; }
-        .portrait-caption { position: absolute; bottom: 18px; font: 7px var(--sans); letter-spacing: 2px; }
-        .card-identity { min-width: 0; align-self: center; padding: 7px 0; }
-        .field-label, .identity-fields dt { font-size: 9px; line-height: 1.5; text-transform: uppercase; letter-spacing: 1.8px; color: #806b65; }
-        h1 { margin: 8px 0; font: 400 clamp(27px, 4vw, 40px)/1.12 var(--serif); letter-spacing: -1.4px; overflow-wrap: anywhere; }
-        .player-mention { font-size: 12px; color: #8b595c; margin-bottom: 23px; overflow-wrap: anywhere; line-height: 1.5; }
-        .identity-fields { display: flex; flex-wrap: wrap; gap: 16px 30px; margin: 0; }
-        .identity-fields dd { margin: 7px 0 0; font-size: 13px; font-weight: 600; }
-        .player-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .5px; overflow-wrap: anywhere; }
-        .membership { color: #63494a; }
-        .vip { color: #8b5c15; }
-        .blocked-badge { display: inline-block; background: #f2d4d7; color: #8e071c; padding: 5px 9px; border-radius: 4px; margin-top: 12px; font-size: 10px; font-weight: 700; }
-        .card-bottomline { display: flex; align-items: center; gap: 20px; padding: 14px 28px; border-top: 1px solid #d6c6ba; background: #e9dcd080; position: relative; font: 8px ui-monospace, monospace; color: #806b65; letter-spacing: 1px; }
-        .barcode { flex: 0 0 70px; height: 22px; margin-left: auto; background: repeating-linear-gradient(90deg, #513734 0 1px, transparent 1px 3px, #513734 3px 5px, transparent 5px 7px, #513734 7px 8px, transparent 8px 12px, #513734 12px 15px, transparent 15px 17px); opacity: .7; }
-        .card-serial { white-space: nowrap; }
-        .identity-caption { margin-top: 20px; font-size: 10px; letter-spacing: 1.5px; color: #b699a3; }
-        .scroll-cue { width: fit-content; margin: 0 auto 26px; display: flex; align-items: center; flex-direction: column; gap: 12px; text-decoration: none; color: #c2aab4; font-size: 10px; letter-spacing: 1px; position: relative; z-index: 1; }
-        .scroll-arrow { display: grid; place-items: center; border: 1px solid #ffffff26; width: 32px; height: 40px; border-radius: 20px; color: #efc3ce; font-size: 17px; transition: transform .2s, border-color .2s; }
-        .scroll-cue:hover .scroll-arrow { transform: translateY(4px); border-color: #d59aa9; }
-        .stage-decoration { position: absolute; right: -70px; bottom: -100px; font: 450px var(--serif); line-height: 1; color: #8c3047; opacity: .07; z-index: -1; transform: rotate(-20deg); }
+        .identity-center { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 30px 40px; position: relative; z-index: 1; }
+        .intro-copy { text-align: center; margin-bottom: 46px; }
+        .eyebrow { display: block; font-size: 10px; line-height: 1.6; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--blood); }
+        .intro-copy .eyebrow { color: #b2a7b1; font-size: 9px; letter-spacing: 3px; }
+        .intro-copy h2 { font: 500 clamp(23px, 3vw, 34px)/1.2 var(--sans); letter-spacing: -1.3px; margin: 12px 0 0; }
+        .card-space { width: min(660px, 100%); position: relative; perspective: 1400px; container-type: inline-size; isolation: isolate; touch-action: pan-y; }
+        .card-space::after { content: ''; position: absolute; z-index: -1; left: 9%; right: 3%; bottom: -8%; height: 24%; border-radius: 50%; background: #000; filter: blur(22px); opacity: .85; transform: rotate(-3deg); }
+        .identity-card { --rotate-x: 7deg; --rotate-y: -9deg; --rotate-z: -2deg; --shine-x: 32%; --shine-y: 16%; width: 100%; aspect-ratio: 1.586 / 1; position: relative; border-radius: 4.5cqw; transform-style: preserve-3d; transform: rotateX(var(--rotate-x)) rotateY(var(--rotate-y)) rotateZ(var(--rotate-z)); transition: transform .55s cubic-bezier(.2,.65,.25,1); will-change: transform; }
+        .card-edge { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(135deg, #b4b4b6, #37373e 25%, #b8b8ba 48%, #343039 70%, #68656d); transform: translate3d(0, 4px, -3px); box-shadow: 0 2px 0 #1f1e23, 0 3px 0 #5b575d, 0 5px 1px #18161b, 10px 28px 50px #000a; }
+        .card-face { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; isolation: isolate; background: linear-gradient(115deg, #26282c 0, #141619 35%, #1b1c21 67%, #111216); border: 1px solid #b4aeb56b; box-shadow: inset 0 1px 1px #ffffff80, inset 1px 0 1px #ffffff30, inset 0 -1px 1px #ffffff35, inset -1px 0 1px #000; }
+        .card-face::before { content: ''; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(105deg, #ffffff02 0 1px, transparent 1px 4px), radial-gradient(ellipse at 105% 115%, #b21035 0, #620a23 18%, transparent 54%); }
+        .card-face::after { content: ''; position: absolute; inset: 2px; border: 1px solid #ffffff0d; border-radius: inherit; pointer-events: none; z-index: 6; }
+        .card-orbit { position: absolute; width: 100%; aspect-ratio: 1; border: 1px solid #dc46663b; border-radius: 50%; right: -60%; bottom: -110%; box-shadow: 0 0 0 3cqw #e2476308, 0 0 0 3.1cqw #f7566d16, 0 0 0 7cqw #e2476305, 0 0 0 7.1cqw #f7566d13, 0 0 0 12cqw #e2476303, 0 0 0 12.1cqw #f7566d0c; }
+        .card-topline { position: absolute; top: 6.5%; left: 6%; right: 6%; display: flex; justify-content: space-between; gap: 10px; font: 500 1.45cqw var(--sans); letter-spacing: .32cqw; color: #b1b0b7; }
+        .card-topline > span:first-child { display: inline-flex; align-items: center; gap: 1.5cqw; }
+        .card-indicator { width: .8cqw; height: .8cqw; border-radius: 50%; background: #ff2847; box-shadow: 0 0 1.5cqw #ff284780; }
+        .card-body { position: absolute; left: 5%; right: 6%; top: 17%; bottom: 22%; display: grid; grid-template-columns: 31% minmax(0, 1fr); gap: 7%; align-items: center; }
+        .card-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; height: 100%; border-right: 1px solid #ffffff12; padding-right: 12%; }
+        .card-brand .brand-logo { width: 26cqw; height: 26cqw; }
+        .brand-foil { margin-top: -.5cqw; font: 500 1.15cqw var(--sans); letter-spacing: .55cqw; color: #b7b6bc; text-align: center; }
+        .card-identity { min-width: 0; }
+        .field-label, .identity-fields dt { font-size: 1.3cqw; line-height: 1.4; text-transform: uppercase; letter-spacing: .3cqw; color: #a6a5af; }
+        h1 { font-size: 4.5cqw; font-weight: 600; line-height: 1.16; letter-spacing: -.16cqw; margin: 1.4cqw 0 .9cqw; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #f5f3f6; text-shadow: 0 1px 0 #ffffff25, 0 2px 2px #000; }
+        .player-mention { font-size: 1.8cqw; color: #b4b2bb; line-height: 1.4; margin: 0 0 3cqw; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+        .identity-fields { display: flex; gap: 4.5cqw; margin: 0; }
+        .identity-fields dd { margin: .8cqw 0 0; font-size: 1.75cqw; font-weight: 500; }
+        .player-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .15cqw; }
+        .membership { color: #d2ced8; }
+        .vip { color: #e8c997; }
+        .blocked-badge { display: inline-block; border: 1px solid #ff526554; background: #4d1821; color: #ffc6ce; border-radius: .7cqw; font-size: 1.45cqw; padding: .5cqw 1cqw; margin-top: 1.2cqw; }
+        .card-bottomline { position: absolute; bottom: 6%; left: 6%; right: 6%; display: flex; align-items: center; justify-content: space-between; gap: 3cqw; padding-top: 2.5cqw; border-top: 1px solid #ffffff1c; color: #aaa7b1; font: 1.2cqw ui-monospace, monospace; letter-spacing: .25cqw; }
+        .card-bottomline > span:first-child { display: flex; align-items: center; gap: 1.4cqw; }
+        .holo-seal { width: 3.6cqw; height: 3.6cqw; display: inline-block; border-radius: 50%; border: 1px solid #ffffff60; background: conic-gradient(from 45deg, #acbbb6, #807388, #d0b4a2, #94b2b6, #9f969d, #c6c8b2, #acbbb6); box-shadow: inset 0 0 0 .6cqw #a5a1a950; opacity: .9; }
+        .barcode { width: 11cqw; height: 2.7cqw; opacity: .65; background: repeating-linear-gradient(90deg, #d7c6ce 0 1px, transparent 1px 3px, #d7c6ce 3px 5px, transparent 5px 7px, #d7c6ce 7px 8px, transparent 8px 12px, #d7c6ce 12px 15px, transparent 15px 17px); }
+        .card-serial { font-size: 1.4cqw; margin-left: auto; white-space: nowrap; }
+        .card-gloss { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5; background: radial-gradient(ellipse at var(--shine-x) var(--shine-y), #ffffff1b 0, #ffffff05 32%, transparent 64%), linear-gradient(125deg, transparent 13%, #ffffff05 24%, #ffffff21 25%, #ffffff08 35%, transparent 52%); mix-blend-mode: screen; }
+        .card-gloss::after { content: ''; position: absolute; inset: -90% -140%; background: linear-gradient(110deg, transparent 44%, #ffffff14 48%, #ffffff2c 50%, #ffffff0b 52%, transparent 56%); transform: translateX(-28%); animation: laminate-light 2.8s ease-out both; }
+        @keyframes laminate-light { from { transform: translateX(-28%); } to { transform: translateX(28%); } }
+        .identity-caption { display: inline-flex; align-items: center; gap: 8px; margin-top: 46px; color: #8e8997; font-size: 10px; line-height: 1.5; letter-spacing: .3px; }
+        .identity-caption svg { width: 15px; height: 15px; stroke: #b9afbb; fill: none; stroke-width: 1.4; }
+        .scroll-cue { width: fit-content; margin: 0 auto 25px; display: inline-flex; align-items: center; gap: 16px; font-size: 10px; letter-spacing: .5px; text-decoration: none; color: #b4aebb; padding: 10px 14px; }
+        .scroll-arrow { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #ffffff26; color: #ddd5df; font-size: 17px; }
+        @media (hover: hover) { .card-space:hover .identity-card { transition-duration: .16s; } .scroll-cue:hover .scroll-arrow { border-color: #ff344b; } }
         .profile-details { background: var(--paper); }
         /* Keep layout and anchor targets available while the ID card leaves the viewport. */
         .profile-details.is-waiting { visibility: hidden; }
-        .details-wrap { width: min(1120px, calc(100% - 64px)); margin: 0 auto; padding: 70px 0 60px; }
+        .details-wrap { width: min(1120px, calc(100% - 64px)); margin: 0 auto; padding: 50px 0 40px; }
         .overview-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-        .overview-heading h2 { font: 400 clamp(28px, 4vw, 42px)/1.18 var(--serif); letter-spacing: -1.4px; margin: 12px 0; }
+        .overview-heading h2 { font: 500 clamp(25px, 3vw, 34px)/1.18 var(--sans); letter-spacing: -1.4px; margin: 12px 0; }
         .overview-heading p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 24px; }
-        .chapter-number { font: 11px monospace; color: #918087; letter-spacing: 2px; white-space: nowrap; }
+        .chapter-number { font: 11px monospace; color: #908894; letter-spacing: 2px; white-space: nowrap; }
         .section-nav { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin-bottom: 30px; overflow-x: auto; }
         .section-nav a { padding: 14px 0; text-decoration: none; font-size: 12px; white-space: nowrap; color: var(--muted); border-bottom: 2px solid transparent; }
         .section-nav a:first-child { color: var(--blood); border-color: var(--blood); font-weight: 700; }
         .section-nav a:hover { color: var(--blood); border-color: #d2a4ac; }
         .metrics-panel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 32px; }
-        .metric { padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; border: 1px solid var(--line); background: #fffdfb; border-radius: 13px; }
+        .metric { padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; border: 1px solid var(--line); background: #111216; border-radius: 13px; }
         .metric .mini-icon { grid-column: 2; grid-row: 1; width: 31px; height: 31px; }
         .label { align-self: center; color: var(--muted); font-size: 12px; grid-column: 1; grid-row: 1; }
         .value { grid-column: 1 / -1; font-size: clamp(24px, 3vw, 34px); font-weight: 650; letter-spacing: -1.2px; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; padding-top: 9px; }
         .metric-note { grid-column: 1 / -1; font-size: 10px; color: var(--muted); }
-        .score-metric { background: #7f1026; border-color: #7f1026; color: #fff2ec; }
+        .score-metric { background: #8d142b; border-color: #8d142b; color: #fff2ec; }
         .score-metric .label, .score-metric .metric-note { color: #edc3ce; }
         .score-metric .mini-icon { background: #ffffff14; color: #f0b7c7; }
         .section { margin-top: 22px; scroll-margin-top: 28px; }
-        .section-card { padding: 28px; border: 1px solid #37242d; border-radius: 15px; background: #1b1016; color: #f9eeee; }
-        .section-card.light { color: var(--ink); border-color: var(--line); background: #fffdfb; }
+        .section-card { padding: 28px; border: 1px solid #34232d; border-radius: 15px; background: #151016; color: #f9eeee; }
+        .section-card.light { color: var(--ink); border-color: var(--line); background: #111216; }
         .section-head { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px; }
-        .section-head h2 { margin: 0; font: 400 24px var(--serif); letter-spacing: -.5px; }
-        .section-label { color: #baa5b0; font-size: 11px; line-height: 1.7; }
+        .section-head h2 { margin: 0; font: 600 20px var(--sans); letter-spacing: -.5px; }
+        .section-label { color: #aaa0ae; font-size: 11px; line-height: 1.7; }
         .light .section-label, .muted { color: var(--muted); }
         .muted { font-size: 12px; line-height: 1.7; }
         .items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .item { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 17px; background: #f8f4f1; border: 1px solid #eee6e2; border-radius: 10px; }
+        .item { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 17px; background: #18191e; border: 1px solid #282930; border-radius: 10px; }
         .item-title { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; }
         .item strong { display: flex; gap: 10px; align-items: center; width: 100%; justify-content: space-between; font-size: 23px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-        .status-pill, .result-pill { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 5px; font: 600 10px/1.4 var(--sans); white-space: nowrap; color: #286346; background: #e5eee5; }
-        .status-pill.off, .result-pill.lose { color: #786c72; background: #eae5e3; }
-        .mini-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #efe4e2; color: #a63c50; flex-shrink: 0; position: relative; }
+        .status-pill, .result-pill { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 5px; font: 600 10px/1.4 var(--sans); white-space: nowrap; color: #99c9a8; background: #1d3328; }
+        .status-pill.off, .result-pill.lose { color: #b4afb9; background: #29292f; }
+        .mini-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #30212a; color: #e7788a; flex-shrink: 0; position: relative; }
         .mini-icon::before { content: ''; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 50%; }
-        .mini-icon.money { color: #3a7657; background: #e8efe8; }
+        .mini-icon.money { color: #8dbd9c; background: #1b2c24; }
         .mini-icon.money::before { content: '$'; display: grid; place-items: center; font: 600 15px var(--sans); width: 22px; height: 17px; border-radius: 3px; }
         .mini-icon.gem::before { width: 18px; height: 16px; border: 0; background: currentColor; clip-path: polygon(20% 0, 80% 0, 100% 35%, 50% 100%, 0 35%); border-radius: 0; }
-        .mini-icon.xcoin { color: #5367a5; background: #e9edf7; }
+        .mini-icon.xcoin { color: #a4b1dd; background: #202737; }
         .mini-icon.xcoin::before { content: 'X'; display: grid; place-items: center; font: 700 10px var(--sans); width: 20px; height: 20px; }
         .mini-icon.target::before { background: radial-gradient(circle, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px); }
         .mini-icon.shield::before { border: 0; width: 17px; height: 20px; background: currentColor; clip-path: polygon(50% 0, 95% 20%, 85% 70%, 50% 100%, 15% 70%, 5% 20%); border-radius: 0; }
@@ -126,7 +116,7 @@
         .mini-icon.game::after { content: '+'; position: absolute; left: 9px; top: 6px; font-size: 14px; }
         .mini-icon.role::before { width: 14px; height: 19px; border-radius: 2px; transform: rotate(-10deg); }
         .roles-list { display: grid; gap: 10px; }
-        .role-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; background: #f8f4f1; border: 1px solid #eee6e2; border-radius: 10px; }
+        .role-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; background: #18191e; border: 1px solid #282930; border-radius: 10px; }
         .role-card strong { font-size: 13px; }
         .name { min-width: 0; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; }
         .name strong { font-weight: 600; }
@@ -136,19 +126,19 @@
         .asset-icon.diamond::before { content: ''; width: 19px; height: 17px; background: currentColor; clip-path: polygon(20% 0, 80% 0, 100% 35%, 50% 100%, 0 35%); }
         .asset-icon.dollar { color: #a4d4b5; background: #1c322c; border-color: #345346; }
         .asset-icon.dollar::before { content: '$'; font-size: 22px; }
-        .asset-label { font-size: 10px; color: #baa5b0; margin-top: 2px; }
+        .asset-label { font-size: 10px; color: #aaa0ae; margin-top: 2px; }
         .transfer-amount { text-align: right; font: 600 19px var(--sans); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
         .incoming .transfer-amount { color: #a4d4b5; }
         .outgoing .transfer-amount { color: #f2b4c1; }
-        .direction-pill { display: inline-block; font: 400 10px var(--sans); color: #baa5b0; margin-top: 7px; }
+        .direction-pill { display: inline-block; font: 400 10px var(--sans); color: #aaa0ae; margin-top: 7px; }
         .pager { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 18px; margin-top: 8px; border-top: 1px solid #ffffff14; }
         .pager-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; border: 1px solid #ffffff26; color: #f5dce6; background: #ffffff05; text-decoration: none; font-size: 22px; transition: background .2s; }
         .pager-btn:hover { background: #ffffff15; }
         .pager-btn.disabled { opacity: .3; }
-        .pager-state { color: #baa5b0; font-size: 11px; font-variant-numeric: tabular-nums; }
+        .pager-state { color: #aaa0ae; font-size: 11px; font-variant-numeric: tabular-nums; }
         .light .pager { border-color: var(--line); }
-        .light .pager-btn { border-color: #e0d4d3; background: #f8f1ef; color: var(--blood); }
-        .light .pager-btn:hover { background: #eee1de; }
+        .light .pager-btn { border-color: #3a2832; background: #22151c; color: var(--blood); }
+        .light .pager-btn:hover { background: #36212b; }
         .light .pager-state { color: var(--muted); }
         .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
         .two > div { min-width: 0; }
@@ -157,141 +147,144 @@
         .two > div > .section-label { font-weight: 600; margin-bottom: 6px; }
         .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #ffffff12; }
         .row > strong { font-size: 13px; font-variant-numeric: tabular-nums; }
-        .light .row { border-color: #eee7e4; }
+        .light .row { border-color: #25262b; }
         .row:last-child { border-bottom: 0; }
         .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 15px; border: 1px dashed #ffffff26; border-radius: 10px; }
-        .light .empty-state { border-color: var(--line); background: #fcf9f7; }
+        .light .empty-state { border-color: var(--line); background: #14151a; }
         .empty-state p { font-size: 13px; margin: 14px 0 6px; }
-        .empty-state small { color: #baa5b0; font-size: 11px; line-height: 1.6; }
+        .empty-state small { color: #aaa0ae; font-size: 11px; line-height: 1.6; }
         .light .empty-state small { color: var(--muted); }
         .empty-symbol { font-size: 25px; color: #d291a8; }
-        .empty-note { font-size: 12px; line-height: 1.6; color: var(--muted); background: #f8f4f1; border-radius: 8px; padding: 24px 15px; margin: 16px 0; text-align: center; }
+        .empty-note { font-size: 12px; line-height: 1.6; color: var(--muted); background: #18191e; border-radius: 8px; padding: 24px 15px; margin: 16px 0; text-align: center; }
         .profile-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; width: min(1120px, calc(100% - 64px)); margin: 0 auto; padding: 25px 0 35px; border-top: 1px solid var(--line); }
-        .profile-footer .brand { font-size: 18px; }
+        .profile-footer .brand-logo { width: 64px; height: 64px; }
         .profile-footer > span, .profile-footer > a:last-child { font-size: 11px; color: var(--muted); text-decoration: none; }
-        @media (min-width: 1600px) { .identity-card { width: 760px; } .card-body { padding: 32px; grid-template-columns: 190px minmax(0, 1fr); } .portrait-panel { min-height: 230px; } }
         @media (max-width: 850px) {
-            .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .metrics-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .profile-header { padding: 24px 30px; }
-            .card-body { gap: 24px; }
+            .items, .metrics-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .two { gap: 22px; }
             .two > div + div { padding-left: 22px; }
         }
         @media (max-width: 600px) {
-            .profile-header { padding: 20px; }
-            .brand { font-size: 18px; }
-            .brand-mark { width: 33px; height: 36px; font-size: 12px; }
-            .brand small { font-size: 8px; letter-spacing: 1.4px; }
-            .home-link { font-size: 10px; }
-            .home-link span { margin-left: 6px; }
-            .identity-center { padding: 20px 18px 24px; }
-            .intro-copy .eyebrow { font-size: 8px; letter-spacing: 1.5px; }
-            .intro-copy p { font-size: 30px; margin: 10px 0 25px; }
-            .identity-card { max-width: 430px; border-radius: 15px; }
-            .card-topline { margin: 0 18px; padding: 17px 0 14px; font-size: 7px; letter-spacing: 1px; }
-            .card-topline > span:first-child { font-size: 10px; letter-spacing: 1px; gap: 6px; }
-            .card-suit { font-size: 19px; }
-            .card-body { padding: 20px 18px; grid-template-columns: 100px minmax(0, 1fr); gap: 16px; }
-            .portrait-panel { min-height: 170px; }
-            .portrait-initial { font-size: 68px; }
-            .portrait-corner { top: 15px; left: 14px; font-size: 7px; }
-            .portrait-caption { font-size: 5px; letter-spacing: .8px; }
-            .portrait-suit { font-size: 150px; }
-            h1 { font-size: 28px; letter-spacing: -.9px; }
-            .player-mention { font-size: 10px; margin-bottom: 17px; }
-            .identity-fields { gap: 13px; flex-direction: column; }
-            .identity-fields dt, .field-label { font-size: 8px; letter-spacing: 1.2px; }
-            .identity-fields dd { font-size: 11px; margin-top: 4px; }
-            .card-bottomline { padding: 12px 18px; gap: 10px; flex-wrap: wrap; font-size: 6px; letter-spacing: .5px; }
-            .card-bottomline > span:first-child { flex: 1; }
-            .barcode { flex-basis: 44px; height: 18px; }
-            .card-serial { width: 100%; text-align: right; }
-            .identity-caption { font-size: 8px; letter-spacing: .8px; margin-top: 16px; }
-            .scroll-cue { margin-bottom: 20px; font-size: 9px; gap: 10px; }
-            .details-wrap { width: calc(100% - 32px); padding: 42px 0 32px; }
-            .overview-heading h2 { font-size: 31px; }
+            .profile-header { padding: 9px 16px; }
+            .brand-logo { width: 62px; height: 62px; }
+            .brand { gap: 6px; }
+            .brand-caption { font-size: 10px; padding-left: 12px; gap: 4px; }
+            .brand-caption small { font-size: 7px; letter-spacing: .9px; }
+            .home-link { font-size: 10px; gap: 8px; }
+            .identity-center { padding: 12px 23px 22px; }
+            .intro-copy { margin-bottom: 32px; }
+            .intro-copy .eyebrow { font-size: 8px; letter-spacing: 2px; }
+            .intro-copy h2 { font-size: 25px; letter-spacing: -.9px; margin-top: 10px; }
+            .identity-card { --rotate-x: 6deg; --rotate-y: -6deg; --rotate-z: -2deg; }
+            .field-label, .identity-fields dt { font-size: 2.1cqw; letter-spacing: .19cqw; }
+            h1 { font-size: 5.1cqw; }
+            .identity-fields dd { font-size: 2.6cqw; }
+            .player-mention { font-size: 2.7cqw; margin-bottom: 2.5cqw; }
+            .card-topline { font-size: 1.65cqw; }
+            .card-serial { font-size: 1.7cqw; }
+            .identity-caption { margin-top: 30px; font-size: 9px; }
+            .scroll-cue { margin-bottom: 16px; font-size: 10px; }
+            .details-wrap { width: calc(100% - 32px); padding: 32px 0; }
+            .overview-heading h2 { font-size: 25px; letter-spacing: -.8px; }
             .overview-heading p { font-size: 12px; }
             .chapter-number { display: none; }
-            .section-nav { gap: 24px; margin-bottom: 22px; }
+            .section-nav { gap: 24px; margin-bottom: 18px; }
             .section-nav a { font-size: 11px; }
-            .metrics-panel { gap: 10px; margin-bottom: 24px; }
-            .metric { padding: 16px; gap: 6px; }
-            .metric .mini-icon { width: 27px; height: 27px; border-radius: 7px; }
-            .value { font-size: 27px; }
+            .metrics-panel { gap: 9px; margin-bottom: 20px; }
+            .metric { padding: 14px; gap: 5px; border-radius: 12px; }
+            .metric .mini-icon { width: 26px; height: 26px; border-radius: 7px; }
+            .value { font-size: 25px; padding-top: 4px; }
             .label { font-size: 11px; }
             .metric-note { font-size: 9px; }
-            .section { margin-top: 16px; }
-            .section-card { padding: 20px 16px; border-radius: 12px; }
-            .section-head { align-items: flex-start; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
-            .section-head h2 { font-size: 22px; }
+            .section { margin-top: 14px; }
+            .section-card { padding: 18px 14px; border-radius: 13px; }
+            .section-head { align-items: flex-start; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+            .section-head h2 { font-size: 17px; }
             .section-label { font-size: 10px; }
             .items { gap: 8px; }
-            .item { padding: 12px; gap: 12px; }
-            .item-title { font-size: 10px; gap: 7px; align-items: flex-start; flex-direction: column; }
-            .item .mini-icon { width: 29px; height: 29px; }
-            .item strong { font-size: 20px; flex-wrap: wrap; gap: 5px; }
+            .item { padding: 11px; gap: 10px; }
+            .item-title { font-size: 10px; gap: 6px; }
+            .item .mini-icon { width: 24px; height: 26px; border-radius: 6px; }
+            .item strong { font-size: 19px; flex-wrap: wrap; gap: 5px; }
             .status-pill, .result-pill { font-size: 9px; padding: 4px 6px; }
-            .two { grid-template-columns: 1fr; gap: 24px; }
-            .two > div + div { border-left: 0; border-top: 1px solid #ffffff14; padding: 24px 0 0; }
-            .transfer-card { gap: 10px; grid-template-columns: 34px minmax(0, 1fr) minmax(55px, auto); }
-            .asset-icon { width: 34px; height: 36px; border-radius: 9px; }
+            .two { grid-template-columns: 1fr; gap: 20px; }
+            .two > div + div { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; }
+            .transfer-card { gap: 10px; grid-template-columns: 32px minmax(0, 1fr) minmax(55px, auto); padding: 14px 0; }
+            .asset-icon { width: 32px; height: 34px; border-radius: 9px; }
             .transfer-amount { font-size: 16px; max-width: 105px; }
             .name { font-size: 12px; }
             .muted { font-size: 10px; }
             .role-card { padding: 12px; gap: 10px; }
-            .profile-footer { width: calc(100% - 32px); padding: 22px 0; }
+            .profile-footer { width: calc(100% - 32px); padding: 16px 0; }
             .profile-footer > span { display: none; }
         }
-        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+        @media (max-height: 550px) and (min-width: 601px) {
+            .profile-header { padding-top: 5px; padding-bottom: 5px; }
+            .profile-header .brand-logo { width: 48px; height: 48px; }
+            .identity-center { padding-top: 0; padding-bottom: 12px; }
+            .intro-copy { margin-bottom: 20px; }
+            .intro-copy h2 { font-size: 22px; }
+            .intro-copy .eyebrow { display: none; }
+            .card-space { width: min(410px, 70vw); }
+            .identity-caption { margin-top: 18px; }
+            .scroll-cue { margin-bottom: 6px; padding: 6px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .identity-card { transform: rotateX(0deg) rotateY(0deg) rotateZ(-1deg); will-change: auto; }
+            .card-gloss::after { display: none; }
+        }
     </style>
 </head>
 <body>
     <main>
         <section id="top" class="identity-stage" aria-labelledby="profile-name">
             <header class="profile-header">
-                <a class="brand" href="{% url 'index' %}" aria-label="BloodyMafia bosh sahifa">
-                    <span class="brand-mark">BM</span>
-                    <span>BloodyMafia<small>O‘yinchi profili</small></span>
+                <a class="brand" href="{% url 'index' %}" aria-label="Bloody Mafia bosh sahifa">
+                    {% include 'main/includes/brand_logo.html' %}
+                    <span class="brand-caption">O‘yinchi profili<small>Bloody Mafia Club</small></span>
                 </a>
                 <a class="home-link" href="{% url 'index' %}">Bosh sahifa <span aria-hidden="true">↗</span></a>
             </header>
-
             <div class="identity-center">
-                <div class="intro-copy"><span class="eyebrow">Har bir o‘yinchining o‘z hikoyasi bor</span><p>Shahardagi shaxsingiz.</p></div>
-                <article class="identity-card" aria-label="O‘yinchi ID kartasi">
-                    <div class="card-topline"><span><span class="card-suit" aria-hidden="true">♠</span> BLOODYMAFIA</span><span>O‘YINCHI KARTASI</span></div>
-                    <div class="card-body">
-                        <div class="portrait-panel" aria-hidden="true">
-                            <span class="portrait-corner">BM / ID</span>
-                            <div class="portrait-initial">{{ user.full_name|default:user.mention|striptags|slice:":1"|upper }}</div>
-                            <span class="portrait-suit">♠</span>
-                            <span class="portrait-caption">BLOODY MAFIA CLUB</span>
+                <div class="intro-copy"><span class="eyebrow">Bloody Mafia · Player ID</span><h2>Shaharda o‘z o‘rningiz bor.</h2></div>
+                <div class="card-space">
+                    <article class="identity-card" aria-label="O‘yinchi ID kartasi">
+                        <div class="card-edge" aria-hidden="true"></div>
+                        <div class="card-face">
+                            <span class="card-orbit" aria-hidden="true"></span>
+                            <div class="card-topline"><span><i class="card-indicator" aria-hidden="true"></i> BLOODY MAFIA CLUB</span><span>PLAYER ID</span></div>
+                            <div class="card-body">
+                                <div class="card-brand">
+                                    {% include 'main/includes/brand_logo.html' %}
+                                    <span class="brand-foil">THE CITY IS YOURS</span>
+                                </div>
+                                <div class="card-identity">
+                                    <span class="field-label">Karta egasi</span>
+                                    <h1 id="profile-name" title="{{ user.full_name|default:user.mention|striptags }}">{{ user.full_name|default:user.mention|striptags }}</h1>
+                                    <p class="player-mention" title="{{ user.mention|striptags }}">{{ user.mention|striptags }}</p>
+                                    <dl class="identity-fields">
+                                        <div><dt>Telegram ID</dt><dd class="player-id">{{ user.user_id }}</dd></div>
+                                        <div><dt>A’zolik</dt><dd>{% if is_vip %}<span class="membership vip">♛ VIP</span>{% else %}<span class="membership">O‘yinchi</span>{% endif %}</dd></div>
+                                    </dl>
+                                    {% if is_blocked %}<span class="blocked-badge">Bloklangan</span>{% endif %}
+                                </div>
+                            </div>
+                            <div class="card-bottomline"><span><i class="holo-seal" aria-hidden="true"></i> BLOODY MAFIA</span><span class="card-serial">{{ user.user_id }}</span><span class="barcode" aria-hidden="true"></span></div>
+                            <div class="card-gloss" aria-hidden="true"></div>
                         </div>
-                        <div class="card-identity">
-                            <span class="field-label">O‘yinchi</span>
-                            <h1 id="profile-name">{{ user.full_name|default:user.mention|striptags }}</h1>
-                            <p class="player-mention">{{ user.mention|striptags }}</p>
-                            <dl class="identity-fields">
-                                <div><dt>Telegram ID</dt><dd class="player-id">{{ user.user_id }}</dd></div>
-                                <div><dt>A’zolik</dt><dd>{% if is_vip %}<span class="membership vip">♛ VIP a’zo</span>{% else %}<span class="membership">O‘yinchi</span>{% endif %}</dd></div>
-                            </dl>
-                            {% if is_blocked %}<span class="blocked-badge">Bloklangan</span>{% endif %}
-                        </div>
-                    </div>
-                    <div class="card-bottomline"><span>SHAHAR UXLAYDI. O‘YIN BOSHLANADI.</span><span class="barcode" aria-hidden="true"></span><span class="card-serial">ID / {{ user.user_id }}</span></div>
-                </article>
-                <span class="identity-caption">BloodyMafia · O‘yinchi identifikatsiyasi</span>
+                    </article>
+                </div>
+                <span class="identity-caption"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="12" rx="2" transform="rotate(-10 12 12)"/><path d="m9 21 3-2 3 2"/></svg>Bir karta. Sizning o‘yin tarixingiz.</span>
             </div>
-
-            <a class="scroll-cue" href="#overview"><span>Profilni kashf eting</span><span class="scroll-arrow" aria-hidden="true">↓</span></a>
-            <span class="stage-decoration" aria-hidden="true">♠</span>
+            <a class="scroll-cue" href="#overview"><span>Profilni ko‘rish</span><span class="scroll-arrow" aria-hidden="true">↓</span></a>
         </section>
 
         <div class="profile-details" id="profile-details">
             <div class="details-wrap">
                 <section class="overview" id="overview" aria-labelledby="overview-title">
-                    <div class="overview-heading"><div><span class="eyebrow">O‘yinchi dosyesi</span><h2 id="overview-title">O‘yin ortidagi raqamlar.</h2><p>Balans, imkoniyatlar va shahardagi faoliyat.</p></div><span class="chapter-number" aria-hidden="true">BM / DOSYE</span></div>
+                    <div class="overview-heading"><div><span class="eyebrow">O‘yinchi dosyesi</span><h2 id="overview-title">Sizning o‘yin dosyengiz.</h2><p>Balans, imkoniyatlar va shahardagi faoliyat.</p></div><span class="chapter-number" aria-hidden="true">BM / DOSYE</span></div>
                     <nav class="section-nav" aria-label="Profil bo‘limlari"><a href="#overview">Umumiy</a>{% if profile %}<a href="#inventory">Inventar</a>{% endif %}<a href="#transfers-section">O‘tkazmalar</a><a href="#activity">Faollik</a></nav>
                     <div class="metrics-panel">
                         <div class="metric"><span class="mini-icon money" aria-hidden="true"></span><span class="label">Dollar</span><strong class="value">{{ profile.dollar|default:0 }}</strong><span class="metric-note">O‘yin balansi</span></div>
@@ -445,7 +438,7 @@
                 </section>
                 {% endif %}
             </div>
-            <footer class="profile-footer"><a class="brand" href="{% url 'index' %}"><span class="brand-mark">BM</span><span>BloodyMafia</span></a><span>Har bir tun — yangi hikoya.</span><a href="#top">Yuqoriga ↑</a></footer>
+            <footer class="profile-footer"><a class="brand" href="{% url 'index' %}">{% include 'main/includes/brand_logo.html' %}</a><span>Har bir tun — yangi hikoya.</span><a href="#top">Yuqoriga ↑</a></footer>
         </div>
     </main>
     <script>
@@ -453,16 +446,54 @@
             const card = document.querySelector('.identity-card');
             const details = document.getElementById('profile-details');
 
-            // Without JavaScript or IntersectionObserver, the page remains a normal scrollable document.
-            if (card && details && 'IntersectionObserver' in window) {
-                const updateDetails = () => {
-                    details.classList.toggle('is-waiting', card.getBoundingClientRect().bottom > 0);
-                };
-                const observer = new IntersectionObserver(updateDetails, { threshold: 0 });
-                observer.observe(card);
+            const space = document.querySelector('.card-space');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let frame = 0;
+            const updateDetails = () => {
+                frame = 0;
+                if (card && details) details.classList.toggle('is-waiting', card.getBoundingClientRect().bottom > 0);
+            };
+            const scheduleUpdate = () => { if (!frame) frame = requestAnimationFrame(updateDetails); };
+            // Scroll stays native on touchscreens; the card does not capture swipes.
+            if (card && details) {
                 updateDetails();
-                window.addEventListener('pageshow', updateDetails);
-                window.addEventListener('resize', updateDetails, { passive: true });
+                window.addEventListener('scroll', scheduleUpdate, { passive: true });
+                window.addEventListener('resize', scheduleUpdate, { passive: true });
+                window.addEventListener('pageshow', scheduleUpdate);
+                card.addEventListener('transitionend', scheduleUpdate);
+            }
+            if (card && space) {
+                let tiltFrame = 0;
+                let pointer = null;
+                const tilt = () => {
+                    tiltFrame = 0;
+                    if (!pointer || reducedMotion.matches) return;
+                    const rect = space.getBoundingClientRect();
+                    const x = Math.max(0, Math.min(1, (pointer.x - rect.left) / rect.width));
+                    const y = Math.max(0, Math.min(1, (pointer.y - rect.top) / rect.height));
+                    card.style.setProperty('--rotate-x', `${(0.5 - y) * 13}deg`);
+                    card.style.setProperty('--rotate-y', `${(x - 0.5) * 17}deg`);
+                    card.style.setProperty('--rotate-z', '-1deg');
+                    card.style.setProperty('--shine-x', `${x * 100}%`);
+                    card.style.setProperty('--shine-y', `${y * 100}%`);
+                };
+                const move = (event) => {
+                    if (!event.isPrimary || reducedMotion.matches) return;
+                    pointer = { x: event.clientX, y: event.clientY };
+                    if (!tiltFrame) tiltFrame = requestAnimationFrame(tilt);
+                };
+                const reset = () => {
+                    cancelAnimationFrame(tiltFrame);
+                    tiltFrame = 0;
+                    pointer = null;
+                    ['--rotate-x', '--rotate-y', '--rotate-z', '--shine-x', '--shine-y'].forEach(name => card.style.removeProperty(name));
+                };
+                space.addEventListener('pointermove', move, { passive: true });
+                space.addEventListener('pointerdown', move, { passive: true });
+                space.addEventListener('pointerleave', reset);
+                space.addEventListener('pointercancel', reset);
+                space.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') reset(); });
+                reducedMotion.addEventListener('change', reset);
             }
 
             const area = document.getElementById('transfers-section');

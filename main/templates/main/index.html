@@ -9,6 +9,7 @@
     <title>BloodyMafia — Shahar uxlamaydi</title>
     <link rel="preload" href="{% static 'main/images/bloody-mafia-hero.png' %}" as="image" fetchpriority="high">
     <link rel="stylesheet" href="{% static 'main/landing.css' %}">
+    <style>.brand .brand-logo { display:block; width:76px; height:76px; object-fit:contain; mix-blend-mode:screen; flex-shrink:0; } @media(max-width:600px) { .brand .brand-logo { width:62px; height:62px; } }</style>
 </head>
 <body>
     <svg class="svg-sprite" aria-hidden="true">
@@ -30,8 +31,8 @@
 
     <header class="site-header" data-header>
         <a class="brand" href="#top" aria-label="BloodyMafia bosh sahifa">
-            <span class="brand-mark"><span>BM</span></span>
-            <span class="brand-copy"><b>BloodyMafia</b><small>Telegram game</small></span>
+            {% include 'main/includes/brand_logo.html' %}
+            <span class="brand-copy"><small>Telegram game</small></span>
         </a>
         <nav class="desktop-nav" aria-label="Asosiy navigatsiya">
             <a href="#premium">Premium</a>
@@ -306,7 +307,7 @@
     <a class="mobile-cta" href="https://t.me/bloodymafiauzbot?startgroup=true" target="_blank" rel="noopener"><span>➤</span><b>Bloody botni guruhga qo‘shish</b></a>
 
     <footer>
-        <div class="footer-top"><a class="brand footer-brand" href="#top"><span class="brand-mark"><span>BM</span></span><span class="brand-copy"><b>BloodyMafia</b><small>Premium Telegram game</small></span></a><div class="footer-links"><div><b>Qo‘llanma</b><a href="#premium">Premium imkoniyatlar</a><a href="#rejimlar">10 ta rejim</a><a href="#rollar">Rollar</a></div><div><b>Yordam</b><a href="#buyruqlar">Barcha buyruqlar</a><a href="#obuna">Obuna</a><a href="https://t.me/Shirinbayev_suxrob" target="_blank" rel="noopener">@Shirinbayev_suxrob</a></div><div><b>Hamjamiyat</b><a href="https://t.me/bloodymafiauzbot" target="_blank" rel="noopener">Premium bot</a><a href="https://t.me/bloodymafiabotnews" target="_blank" rel="noopener">Yangiliklar kanali</a><a href="{% url 'owner_login' %}">Guruh kabineti</a></div></div></div>
+        <div class="footer-top"><a class="brand footer-brand" href="#top">{% include 'main/includes/brand_logo.html' %}<span class="brand-copy"><small>Premium Telegram game</small></span></a><div class="footer-links"><div><b>Qo‘llanma</b><a href="#premium">Premium imkoniyatlar</a><a href="#rejimlar">10 ta rejim</a><a href="#rollar">Rollar</a></div><div><b>Yordam</b><a href="#buyruqlar">Barcha buyruqlar</a><a href="#obuna">Obuna</a><a href="https://t.me/Shirinbayev_suxrob" target="_blank" rel="noopener">@Shirinbayev_suxrob</a></div><div><b>Hamjamiyat</b><a href="https://t.me/bloodymafiauzbot" target="_blank" rel="noopener">Premium bot</a><a href="https://t.me/bloodymafiabotnews" target="_blank" rel="noopener">Yangiliklar kanali</a><a href="{% url 'owner_login' %}">Guruh kabineti</a></div></div></div>
         <div class="footer-bottom"><span>© {% now "Y" %} BloodyMafia. Barcha huquqlar himoyalangan.</span><span>Telegram uchun yaratilgan ijtimoiy deduksiya o‘yini.</span></div>
     </footer>
 
