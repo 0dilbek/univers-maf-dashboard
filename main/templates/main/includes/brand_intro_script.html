@@ -20,9 +20,9 @@
                 main?.setAttribute('tabindex', '-1');
                 main?.focus({ preventScroll: true });
             }
-        }, 400);
+        }, intro.fadeDuration);
     };
     skip?.addEventListener('click', reveal);
     skip?.focus({ preventScroll: true });
-    setTimeout(reveal, Math.max(0, 1600 - (performance.now() - intro.started)));
+    setTimeout(reveal, Math.max(0, intro.duration - intro.fadeDuration - (performance.now() - intro.started)));
 })();
