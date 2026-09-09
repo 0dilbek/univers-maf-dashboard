@@ -1,0 +1,50 @@
+<style>
+    .brand-intro { display: none; }
+    html.brand-intro-active { overflow: hidden; }
+    .brand-intro-active #page-shell { visibility: hidden; }
+    .brand-intro-active .brand-intro { display: grid; }
+    .brand-intro { position: fixed; inset: 0; z-index: 10000; place-items: center; overflow: hidden; color: #f7edf3; background: #060608; font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; transition: opacity .4s ease, visibility .4s; }
+    .brand-intro::before { content: ''; position: absolute; width: min(680px,140vw); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(ellipse,#b30d2922,transparent 64%); }
+    .intro-scene { width: min(280px,65vw); text-align: center; position: relative; }
+    .intro-logo { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: none; mix-blend-mode: screen; }
+    .intro-piece { opacity: 0; transform-box: view-box; transform-origin: 160px 160px; animation: logo-assemble .8s cubic-bezier(.16,.8,.2,1) forwards; }
+    .intro-piece.figure { --piece-x: 0px; --piece-y: -55px; --piece-r: -9deg; animation-delay: .05s; }
+    .intro-piece.initial { --piece-x: -65px; --piece-y: 25px; --piece-r: -12deg; animation-delay: .18s; }
+    .intro-piece.first-word { --piece-x: 65px; --piece-y: -10px; --piece-r: 7deg; animation-delay: .32s; }
+    .intro-piece.last-word { --piece-x: 35px; --piece-y: 55px; --piece-r: 9deg; animation-delay: .44s; }
+    @keyframes logo-assemble { from { opacity: 0; transform: translate(var(--piece-x),var(--piece-y)) rotate(var(--piece-r)) scale(.9); filter: blur(5px); } to { opacity: 1; transform: translate(0,0) rotate(0) scale(1); filter: blur(0); } }
+    .intro-signature { margin: -25px 0 0; font-size: 9px; letter-spacing: 3.5px; color: #bb9eac; text-transform: uppercase; animation: intro-caption .7s .75s both; }
+    .intro-trace { display: block; position: relative; height: 1px; width: 94px; margin: 25px auto 0; background: #ffffff12; overflow: hidden; }
+    .intro-trace::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,transparent,#ff345a,transparent); animation: intro-trace 1.3s ease both; }
+    @keyframes intro-trace { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    @keyframes intro-caption { from { opacity: 0; translate: 0 7px; } to { opacity: 1; translate: 0 0; } }
+    .intro-skip { position: absolute; bottom: max(28px,env(safe-area-inset-bottom)); right: max(28px,env(safe-area-inset-right)); padding: 10px 14px; color: #bda8b5; background: #ffffff04; border: 1px solid #ffffff19; border-radius: 9px; font-family: inherit; font-size: 10px; cursor: pointer; }
+    .intro-skip:focus-visible { outline: 2px solid #ff5674; outline-offset: 4px; }
+    .brand-intro.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+    .brand-intro-active .card-gloss::after { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) { .intro-piece { animation: none; opacity: 1; }.brand-intro { transition: none; } }
+</style>
+<script>
+    (() => {
+        const root = document.documentElement;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const params = new URLSearchParams(window.location.search);
+        const pagination = ['transfers_page', 'games_page', 'groups_page'].some(key => params.has(key));
+        // Pagination and reduced-motion visits go straight to the requested content.
+        if (reduced || pagination) return;
+        const intro = window.bloodyIntro = { started: performance.now(), finished: false };
+        intro.finish = () => {
+            if (intro.finished) return;
+            intro.finished = true;
+            root.classList.remove('brand-intro-active');
+            const shell = document.getElementById('page-shell');
+            if (shell) shell.inert = false;
+            document.getElementById('brand-intro')?.remove();
+            document.dispatchEvent(new Event('brand:intro-complete'));
+        };
+        root.classList.add('brand-intro-active');
+        // Never leave the document covered if later scripts or resources fail.
+        setTimeout(intro.finish, 3000);
+        window.addEventListener('pageshow', event => { if (event.persisted) intro.finish(); });
+    })();
+</script>

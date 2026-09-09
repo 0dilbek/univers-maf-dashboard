@@ -1,0 +1,28 @@
+(() => {
+    const intro = window.bloodyIntro;
+    const overlay = document.getElementById('brand-intro');
+    if (!intro || intro.finished) { overlay?.remove(); return; }
+    const shell = document.getElementById('page-shell');
+    const skip = overlay?.querySelector('.intro-skip');
+    if (shell) shell.inert = true;
+    let leaving = false;
+    const reveal = () => {
+        if (leaving || intro.finished) return;
+        leaving = true;
+        // Reveal the page beneath the fading curtain, then release keyboard focus.
+        document.documentElement.classList.remove('brand-intro-active');
+        if (overlay) { overlay.style.display = 'grid'; overlay.classList.add('is-leaving'); }
+        setTimeout(() => {
+            const restoreFocus = document.activeElement === skip;
+            intro.finish();
+            if (restoreFocus) {
+                const main = document.querySelector('main');
+                main?.setAttribute('tabindex', '-1');
+                main?.focus({ preventScroll: true });
+            }
+        }, 400);
+    };
+    skip?.addEventListener('click', reveal);
+    skip?.focus({ preventScroll: true });
+    setTimeout(reveal, Math.max(0, 1600 - (performance.now() - intro.started)));
+})();

@@ -46,7 +46,7 @@
         .brand-foil { margin-top: -.5cqw; font: 500 1.15cqw var(--sans); letter-spacing: .55cqw; color: #b7b6bc; text-align: center; }
         .card-identity { min-width: 0; }
         .field-label, .identity-fields dt { font-size: 1.3cqw; line-height: 1.4; text-transform: uppercase; letter-spacing: .3cqw; color: #a6a5af; }
-        h1 { font-size: 4.5cqw; font-weight: 600; line-height: 1.16; letter-spacing: -.16cqw; margin: 1.4cqw 0 .9cqw; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #f5f3f6; text-shadow: 0 1px 0 #ffffff25, 0 2px 2px #000; }
+        .card-holder-name { font-size: 4.5cqw; font-weight: 600; line-height: 1.16; letter-spacing: -.16cqw; margin: 1.4cqw 0 .9cqw; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #f5f3f6; text-shadow: 0 1px 0 #ffffff25, 0 2px 2px #000; }
         .player-mention { font-size: 1.8cqw; color: #b4b2bb; line-height: 1.4; margin: 0 0 3cqw; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
         .identity-fields { display: flex; gap: 4.5cqw; margin: 0; }
         .identity-fields dd { margin: .8cqw 0 0; font-size: 1.75cqw; font-weight: 500; }
@@ -177,7 +177,7 @@
             .intro-copy h2 { font-size: 25px; letter-spacing: -.9px; margin-top: 10px; }
             .identity-card { --rotate-x: 6deg; --rotate-y: -6deg; --rotate-z: -2deg; }
             .field-label, .identity-fields dt { font-size: 2.1cqw; letter-spacing: .19cqw; }
-            h1 { font-size: 5.1cqw; }
+            .card-holder-name { font-size: 5.1cqw; }
             .identity-fields dd { font-size: 2.6cqw; }
             .player-mention { font-size: 2.7cqw; margin-bottom: 2.5cqw; }
             .card-topline { font-size: 1.65cqw; }
@@ -235,9 +235,13 @@
             .identity-card { transform: rotateX(0deg) rotateY(0deg) rotateZ(-1deg); will-change: auto; }
             .card-gloss::after { display: none; }
         }
+        {% include 'main/includes/profile_details_styles.html' %}
     </style>
+    {% include 'main/includes/brand_intro_head.html' %}
 </head>
 <body>
+    {% include 'main/includes/brand_intro.html' %}
+    <div id="page-shell">
     <main>
         <section id="top" class="identity-stage" aria-labelledby="profile-name">
             <header class="profile-header">
@@ -251,6 +255,7 @@
                 <div class="intro-copy"><span class="eyebrow">Bloody Mafia · Player ID</span><h2>Shaharda o‘z o‘rningiz bor.</h2></div>
                 <div class="card-space">
                     <article class="identity-card" aria-label="O‘yinchi ID kartasi">
+                        <button class="card-open-button" type="button" aria-label="Profil kartasini katta ko‘rinishda ochish" aria-haspopup="dialog" aria-controls="card-dialog"></button>
                         <div class="card-edge" aria-hidden="true"></div>
                         <div class="card-face">
                             <span class="card-orbit" aria-hidden="true"></span>
@@ -262,7 +267,7 @@
                                 </div>
                                 <div class="card-identity">
                                     <span class="field-label">Karta egasi</span>
-                                    <h1 id="profile-name" title="{{ user.full_name|default:user.mention|striptags }}">{{ user.full_name|default:user.mention|striptags }}</h1>
+                                    <h1 class="card-holder-name" id="profile-name" title="{{ user.full_name|default:user.mention|striptags }}">{{ user.full_name|default:user.mention|striptags }}</h1>
                                     <p class="player-mention" title="{{ user.mention|striptags }}">{{ user.mention|striptags }}</p>
                                     <dl class="identity-fields">
                                         <div><dt>Telegram ID</dt><dd class="player-id">{{ user.user_id }}</dd></div>
@@ -276,7 +281,7 @@
                         </div>
                     </article>
                 </div>
-                <span class="identity-caption"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="12" rx="2" transform="rotate(-10 12 12)"/><path d="m9 21 3-2 3 2"/></svg>Bir karta. Sizning o‘yin tarixingiz.</span>
+                <span class="identity-caption"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="12" rx="2" transform="rotate(-10 12 12)"/><path d="m9 21 3-2 3 2"/></svg><span class="card-static-hint">Bir karta. Sizning o‘yin tarixingiz.</span><span class="card-action-hint">Kartani bosing — yaqindan ko‘ring.</span></span>
             </div>
             <a class="scroll-cue" href="#overview"><span>Profilni ko‘rish</span><span class="scroll-arrow" aria-hidden="true">↓</span></a>
         </section>
@@ -285,7 +290,7 @@
             <div class="details-wrap">
                 <section class="overview" id="overview" aria-labelledby="overview-title">
                     <div class="overview-heading"><div><span class="eyebrow">O‘yinchi dosyesi</span><h2 id="overview-title">Sizning o‘yin dosyengiz.</h2><p>Balans, imkoniyatlar va shahardagi faoliyat.</p></div><span class="chapter-number" aria-hidden="true">BM / DOSYE</span></div>
-                    <nav class="section-nav" aria-label="Profil bo‘limlari"><a href="#overview">Umumiy</a>{% if profile %}<a href="#inventory">Inventar</a>{% endif %}<a href="#transfers-section">O‘tkazmalar</a><a href="#activity">Faollik</a></nav>
+                    <nav class="section-nav" aria-label="Profil bo‘limlari"><a href="#overview">Umumiy</a>{% if profile %}<a href="#inventory">Inventar</a>{% endif %}<a href="#roles">Rollar</a><a href="#transfers-section">O‘tkazmalar</a><a href="#activity">Faollik</a>{% if geroy or pairs %}<a href="#companions">Hamrohlar</a>{% endif %}</nav>
                     <div class="metrics-panel">
                         <div class="metric"><span class="mini-icon money" aria-hidden="true"></span><span class="label">Dollar</span><strong class="value">{{ profile.dollar|default:0 }}</strong><span class="metric-note">O‘yin balansi</span></div>
                         <div class="metric"><span class="mini-icon gem" aria-hidden="true"></span><span class="label">Olmos</span><strong class="value">{{ profile.diamond|default:0 }}</strong><span class="metric-note">Premium valyuta</span></div>
@@ -294,10 +299,11 @@
                     </div>
                 </section>
                 {% if profile %}
-                <section class="section" id="inventory">
+                <hr class="chapter-divider" aria-hidden="true">
+                <section class="section" aria-labelledby="inventory-title" id="inventory">
                     <div class="section-card light">
                         <div class="section-head">
-                            <h2>Inventar va himoyalar</h2>
+                            <div class="section-heading-copy"><span class="chapter-label">O‘YIN OLDIDAN</span><h2 id="inventory-title">Inventar va himoyalar</h2><p class="section-description">Har bir himoya — keyingi yurish uchun imkoniyat.</p></div>
                             <div class="section-label">O‘yin uchun tayyorgarlik</div>
                         </div>
                         <div class="items">
@@ -312,10 +318,11 @@
                 </section>
                 {% endif %}
 
-                <section class="section">
+                <hr class="chapter-divider" aria-hidden="true">
+                <section class="section" aria-labelledby="roles-title" id="roles">
                     <div class="section-card light">
                         <div class="section-head">
-                            <h2>Faol rollar</h2>
+                            <div class="section-heading-copy"><span class="chapter-label">MAXSUS IMKONIYATLAR</span><h2 id="roles-title">Faol rollar</h2><p class="section-description">Shahardagi rolingiz. O‘yindagi ustunligingiz.</p></div>
                             <div class="section-label">{{ active_roles|length }} ta</div>
                         </div>
                         <div class="roles-list">
@@ -335,12 +342,13 @@
                     </div>
                 </section>
 
-                <section class="section" id="transfers-section"
+                <hr class="chapter-divider" aria-hidden="true">
+                <section class="section" aria-labelledby="transfers-section-title" id="transfers-section"
                          data-prev-url="{% if transfers_page.has_previous %}?transfers_page={{ transfers_page.previous_page_number }}#transfers-section{% endif %}"
                          data-next-url="{% if transfers_page.has_next %}?transfers_page={{ transfers_page.next_page_number }}#transfers-section{% endif %}">
                     <div class="section-card">
                         <div class="section-head">
-                            <h2>O'tkazmalar</h2>
+                            <div class="section-heading-copy"><span class="chapter-label">HAMYON TARIXI</span><h2 id="transfers-section-title">O'tkazmalar</h2><p class="section-description">Barcha kirim va chiqimlar bitta joyda.</p></div>
                             <div class="section-label">sahifa {{ transfers_page.number }} / {{ transfers_page.paginator.num_pages }}</div>
                         </div>
                         <div class="transfer-list">
@@ -374,10 +382,11 @@
                     </div>
                 </section>
 
-                <section class="section" id="activity">
+                <hr class="chapter-divider" aria-hidden="true">
+                <section class="section" aria-labelledby="activity-title" id="activity">
                     <div class="section-card light">
                         <div class="section-head">
-                            <h2>Faollik</h2>
+                            <div class="section-heading-copy"><span class="chapter-label">SHAHARDAGI IZLARINGIZ</span><h2 id="activity-title">Faollik</h2><p class="section-description">O‘yin natijalari va guruhlardagi faolligingiz.</p></div>
                             <div class="section-label">o'yinlar va guruhlar</div>
                         </div>
                         <div class="two">
@@ -414,10 +423,11 @@
                 </section>
 
                 {% if geroy or pairs %}
-                <section class="section">
+                <hr class="chapter-divider" aria-hidden="true">
+                <section class="section" aria-labelledby="companions-title" id="companions">
                     <div class="section-card">
                         <div class="section-head">
-                            <h2>Geroy va paralar</h2>
+                            <div class="section-heading-copy"><span class="chapter-label">SIZNING HAMROHLARINGIZ</span><h2 id="companions-title">Geroy va paralar</h2><p class="section-description">Geroyingiz va birga yozilgan o‘yin hikoyalari.</p></div>
                             <div class="section-label">O‘yindagi hamrohlar</div>
                         </div>
                         <div class="two">
@@ -441,6 +451,8 @@
             <footer class="profile-footer"><a class="brand" href="{% url 'index' %}">{% include 'main/includes/brand_logo.html' %}</a><span>Har bir tun — yangi hikoya.</span><a href="#top">Yuqoriga ↑</a></footer>
         </div>
     </main>
+    {% include 'main/includes/profile_card_dialog.html' %}
+    <script>{% include 'main/includes/profile_card_dialog_script.html' %}</script>
     <script>
         (() => {
             const card = document.querySelector('.identity-card');
@@ -517,5 +529,7 @@
             area.addEventListener('pointerleave', () => { gesture = null; });
         })();
     </script>
+    </div>
+    <script>{% include 'main/includes/brand_intro_script.html' %}</script>
 </body>
 </html>

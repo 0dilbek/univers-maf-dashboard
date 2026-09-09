@@ -9,8 +9,11 @@
     <title>BloodyMafia — Shahar uxlamaydi</title>
     <link rel="preload" href="{% static 'main/images/bloody-mafia-hero.png' %}" as="image" fetchpriority="high">
     <style>{% include 'main/includes/landing_styles.html' %}</style>
+    {% include 'main/includes/brand_intro_head.html' %}
 </head>
 <body>
+    {% include 'main/includes/brand_intro.html' %}
+    <div id="page-shell">
     <svg class="svg-sprite" aria-hidden="true">
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
         <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 7 8 5-8 5V7Z"/></symbol>
@@ -310,5 +313,7 @@
     </footer>
 
     <script>{% include 'main/includes/landing_script.html' %}</script>
+    </div>
+    <script>{% include 'main/includes/brand_intro_script.html' %}</script>
 </body>
 </html>

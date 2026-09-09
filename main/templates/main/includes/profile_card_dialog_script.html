@@ -1,0 +1,56 @@
+(() => {
+    const source = document.querySelector('.card-space > .identity-card');
+    const openButton = source?.querySelector('.card-open-button');
+    const dialog = document.getElementById('card-dialog');
+    const stage = dialog?.querySelector('.dialog-stage');
+    if (!source || !openButton || !stage || typeof dialog.showModal !== 'function') return;
+    document.documentElement.classList.add('card-preview-ready');
+    let pointerStart = null;
+    let dragged = false;
+    openButton.addEventListener('pointerdown', event => {
+        pointerStart = { x: event.clientX, y: event.clientY };
+        dragged = false;
+    }, { passive: true });
+    openButton.addEventListener('pointermove', event => {
+        if (pointerStart && Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 10) dragged = true;
+    }, { passive: true });
+    openButton.addEventListener('pointercancel', () => { pointerStart = null; dragged = true; });
+    openButton.addEventListener('click', event => {
+        pointerStart = null;
+        if (dialog.open || (event.detail > 0 && dragged)) return;
+        dragged = false;
+        const enlarged = source.cloneNode(true);
+        enlarged.classList.add('dialog-card');
+        enlarged.removeAttribute('style');
+        enlarged.querySelector('.card-open-button')?.remove();
+        enlarged.querySelectorAll('[id]').forEach(node => { node.id = 'enlarged-' + node.id; });
+        const name = enlarged.querySelector('h1');
+        if (name) {
+            const heading = document.createElement('h2');
+            for (const attr of name.attributes) heading.setAttribute(attr.name, attr.value);
+            heading.textContent = name.textContent;
+            name.replaceWith(heading);
+        }
+        const back = document.createElement('div');
+        back.className = 'card-back';
+        back.setAttribute('aria-hidden', 'true');
+        const logo = source.querySelector('.brand-logo');
+        if (logo) back.append(logo.cloneNode(true));
+        const label = document.createElement('span');
+        label.textContent = 'BLOODY MAFIA CLUB';
+        back.append(label);
+        enlarged.append(back);
+        stage.replaceChildren(enlarged);
+        dialog.showModal();
+        document.documentElement.classList.add('card-dialog-open');
+    });
+    dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+        if (!event.target.closest('.dialog-stage, .dialog-toolbar')) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+        document.documentElement.classList.remove('card-dialog-open');
+        stage.replaceChildren();
+        openButton.focus({ preventScroll: true });
+    });
+})();
