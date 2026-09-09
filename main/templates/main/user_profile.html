@@ -1,788 +1,216 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ user.full_name|default:user.mention }} - BloodyMafia</title>
-    <style>
-        :root {
-            --page-top: #fff7f8;
-            --page-mid: #210208;
-            --page-bottom: #040405;
-            --paper: rgba(255, 255, 255, .96);
-            --paper-strong: #ffffff;
-            --ink: #101014;
-            --muted: #6c6670;
-            --line: rgba(128, 0, 20, .16);
-            --blood: #7f0015;
-            --blood-2: #d20a22;
-            --blood-hot: #ff3150;
-            --blood-soft: rgba(210, 10, 34, .12);
-            --plum: #2a0610;
-            --shadow: 0 28px 80px rgba(64, 0, 12, .18), 0 10px 28px rgba(64, 0, 12, .1);
-            --radius: 24px;
-        }
-
-        * { box-sizing:border-box; }
-
-        body {
-            margin:0;
-            color:var(--ink);
-            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-            background:
-                radial-gradient(circle at 8% 6%, rgba(255,49,80,.22), transparent 20rem),
-                radial-gradient(circle at 86% 20%, rgba(127,0,21,.18), transparent 22rem),
-                linear-gradient(180deg, var(--page-top) 0%, #fff 28%, #f9eef1 45%, var(--page-mid) 72%, var(--page-bottom) 100%);
-            min-height:100vh;
-        }
-
-        body::before {
-            content:"";
-            position:fixed;
-            inset:0;
-            pointer-events:none;
-            background:
-                linear-gradient(160deg, transparent 0 62%, rgba(127,0,21,.18) 62% 63%, transparent 63% 100%),
-                radial-gradient(circle at 4% 36%, rgba(127,0,21,.13) 0 24px, transparent 25px),
-                radial-gradient(circle at 97% 7%, rgba(210,10,34,.18) 0 36px, transparent 37px);
-            mix-blend-mode:multiply;
-        }
-
-        .wrap {
-            width:min(1120px, calc(100% - 32px));
-            margin:0 auto;
-            padding:32px 0 58px;
-        }
-
-        .profile-hero {
-            display:grid;
-            grid-template-columns:minmax(0, 1.35fr) minmax(300px, .65fr);
-            gap:18px;
-            align-items:stretch;
-            margin-bottom:20px;
-        }
-
-        .profile-card,
-        .metrics-panel,
-        .section-card {
-            background:var(--paper);
-            border:1px solid var(--line);
-            border-radius:var(--radius);
-            box-shadow:var(--shadow);
-            position:relative;
-            overflow:hidden;
-            backdrop-filter:blur(16px);
-        }
-
-        .profile-card {
-            min-height:292px;
-            padding:0;
-            display:grid;
-            grid-template-columns:210px minmax(0, 1fr);
-            gap:0;
-        }
-
-        .profile-card::before {
-            content:"";
-            position:absolute;
-            inset:0;
-            background:
-                linear-gradient(120deg, rgba(255,49,80,.16), transparent 38%),
-                radial-gradient(circle at 86% 18%, rgba(210,10,34,.2), transparent 13rem);
-            pointer-events:none;
-        }
-
-        .profile-card::after {
-            content:"";
-            position:absolute;
-            left:0;
-            right:0;
-            bottom:0;
-            height:5px;
-            background:linear-gradient(90deg, var(--blood), var(--blood-hot), var(--blood));
-            pointer-events:none;
-        }
-
-        .avatar-panel {
-            background:
-                radial-gradient(circle at 35% 24%, rgba(255,49,80,.48), transparent 5rem),
-                linear-gradient(145deg, #210208, #7f0015 54%, #190106);
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            padding:24px;
-            position:relative;
-        }
-
-        .avatar-panel::after {
-            content:"";
-            position:absolute;
-            inset:16px;
-            border:1px solid rgba(255,255,255,.2);
-            border-radius:20px;
-            pointer-events:none;
-        }
-
-        .avatar-slot {
-            width:132px;
-            height:132px;
-            border-radius:34px;
-            background:
-                linear-gradient(145deg, rgba(255,255,255,.94), rgba(255,235,238,.86)),
-                radial-gradient(circle at 35% 25%, rgba(255,49,80,.18), transparent 3rem);
-            color:var(--blood);
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            font-size:3.4rem;
-            font-weight:900;
-            box-shadow:0 24px 52px rgba(0,0,0,.22), inset 0 0 0 1px rgba(255,255,255,.9);
-            z-index:1;
-        }
-
-        .profile-main {
-            z-index:1;
-            min-width:0;
-            padding:30px;
-            display:flex;
-            flex-direction:column;
-            justify-content:center;
-        }
-
-        .eyebrow {
-            color:var(--blood-2);
-            font-size:.76rem;
-            font-weight:900;
-            text-transform:uppercase;
-            letter-spacing:.14em;
-            margin-bottom:10px;
-        }
-
-        h1 { margin:0; color:#101014; font-size:clamp(2rem, 4.5vw, 3.35rem); line-height:1.02; overflow-wrap:anywhere; }
-        h2 { margin:0; color:#f8f2ef; font-size:1.05rem; }
-        .section-card.light h2 { color:#17171c; }
-        .muted { color:var(--muted); }
-
-        .badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-        .badge { border:1px solid rgba(127,0,21,.18); border-radius:999px; padding:7px 12px; color:#514b54; background:rgba(255,255,255,.78); font-size:.84rem; box-shadow:0 6px 16px rgba(127,0,21,.05); }
-        .badge.red { color:var(--blood); border-color:rgba(210,10,34,.25); background:rgba(210,10,34,.08); }
-        .badge.green { color:#176c49; border-color:rgba(23,108,73,.2); background:rgba(23,108,73,.08); }
-
-        .metrics-panel {
-            padding:18px;
-            display:grid;
-            grid-template-columns:1fr 1fr;
-            gap:12px;
-            background:
-                linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,246,247,.94));
-        }
-
-        .metric {
-            background:linear-gradient(180deg, #fff, #fff4f6);
-            border:1px solid rgba(127,0,21,.13);
-            border-radius:18px;
-            padding:16px;
-            box-shadow:0 12px 24px rgba(127,0,21,.06);
-            display:grid;
-            grid-template-columns:auto minmax(0,1fr) auto;
-            align-items:center;
-            gap:12px;
-        }
-
-        .metric-label,
-        .item-title,
-        .transfer-type,
-        .result-pill {
-            display:inline-flex;
-            align-items:center;
-            gap:8px;
-        }
-
-        .mini-icon {
-            width:34px;
-            height:34px;
-            border-radius:13px;
-            display:inline-flex;
-            align-items:center;
-            justify-content:center;
-            background:linear-gradient(145deg, rgba(210,10,34,.16), rgba(255,255,255,.7));
-            color:var(--blood-2);
-            flex:0 0 auto;
-            position:relative;
-            box-shadow:0 10px 20px rgba(127,0,21,.08), inset 0 0 0 1px rgba(255,255,255,.7);
-        }
-
-        .mini-icon::before {
-            content:"";
-            width:14px;
-            height:14px;
-            border-radius:50%;
-            background:currentColor;
-            box-shadow:0 0 0 3px rgba(210,10,34,.08);
-        }
-
-        .mini-icon.gem {
-            background:rgba(210,10,34,.14);
-            color:var(--blood-2);
-        }
-        .mini-icon.gem::before {
-            width:19px;
-            height:17px;
-            clip-path:polygon(18% 0, 82% 0, 100% 36%, 50% 100%, 0 36%);
-            border-radius:1px;
-        }
-        .mini-icon.money {
-            background:linear-gradient(145deg, #ebfff2, #49de83);
-            color:#097744;
-        }
-        .mini-icon.money::before {
-            width:24px;
-            height:16px;
-            border-radius:4px;
-            background:#fff;
-            box-shadow:inset 0 0 0 2px rgba(9,119,68,.72), 0 8px 15px rgba(9,119,68,.14);
-        }
-        .mini-icon.money::after {
-            content:"$";
-            position:absolute;
-            color:#097744;
-            font-size:14px;
-            font-weight:900;
-            line-height:1;
-        }
-        .mini-icon.win::before { width:19px; height:14px; border-radius:3px 3px 11px 11px; clip-path:polygon(8% 0, 92% 0, 82% 72%, 58% 72%, 58% 100%, 42% 100%, 42% 72%, 18% 72%); }
-        .mini-icon.game::before { width:21px; height:14px; border-radius:7px; box-shadow:inset 6px 0 0 rgba(255,255,255,.65), inset -6px 0 0 rgba(255,255,255,.65); }
-        .mini-icon.shield::before { width:17px; height:20px; border-radius:10px 10px 5px 5px; clip-path:polygon(50% 0, 92% 18%, 84% 76%, 50% 100%, 16% 76%, 8% 18%); }
-        .mini-icon.doc::before { width:15px; height:20px; border-radius:3px; clip-path:polygon(0 0, 72% 0, 100% 28%, 100% 100%, 0 100%); }
-        .mini-icon.xcoin::before {
-            width:24px;
-            height:24px;
-            border-radius:50%;
-            background:linear-gradient(145deg, #47efff, #2776ff 58%, #11245f);
-            box-shadow:
-                0 0 0 3px rgba(39,118,255,.12),
-                inset 0 0 0 3px rgba(255,255,255,.55);
-        }
-        .mini-icon.xcoin::after {
-            content:"X";
-            position:absolute;
-            color:#fff;
-            font-size:13px;
-            font-weight:900;
-            line-height:1;
-        }
-        .mini-icon.target::before {
-            width:20px;
-            height:20px;
-            border-radius:50%;
-            background:radial-gradient(circle, currentColor 0 3px, transparent 4px 7px, currentColor 8px 10px, transparent 11px);
-        }
-        .mini-icon.role::before {
-            width:16px;
-            height:20px;
-            border-radius:2px;
-            transform:rotate(8deg);
-        }
-
-        .asset-icon {
-            width:42px;
-            height:42px;
-            border-radius:16px;
-            display:inline-flex;
-            align-items:center;
-            justify-content:center;
-            flex:0 0 auto;
-            background:linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
-            border:1px solid rgba(255,255,255,.14);
-            box-shadow:0 12px 28px rgba(0,0,0,.14);
-            position:relative;
-        }
-
-        .asset-icon::before,
-        .asset-icon::after {
-            content:"";
-            position:absolute;
-        }
-
-        .asset-icon.diamond {
-            color:#fff;
-            background:
-                radial-gradient(circle at 32% 22%, rgba(255,255,255,.52), transparent 1.1rem),
-                linear-gradient(145deg, #ff6b80, var(--blood-2) 54%, var(--blood));
-            border-color:rgba(255,49,80,.32);
-            box-shadow:0 14px 32px rgba(127,0,21,.28), inset 0 0 0 1px rgba(255,255,255,.18);
-        }
-
-        .asset-icon.diamond::before {
-            width:25px;
-            height:21px;
-            background:linear-gradient(180deg, #fff 0 36%, rgba(255,255,255,.84) 37% 100%);
-            clip-path:polygon(18% 0, 82% 0, 100% 34%, 50% 100%, 0 34%);
-            box-shadow:0 0 20px rgba(255,255,255,.28);
-        }
-
-        .asset-icon.diamond::after {
-            width:23px;
-            height:19px;
-            background:
-                linear-gradient(60deg, transparent 0 47%, rgba(127,0,21,.28) 48% 52%, transparent 53% 100%),
-                linear-gradient(-60deg, transparent 0 47%, rgba(127,0,21,.28) 48% 52%, transparent 53% 100%),
-                linear-gradient(90deg, transparent 0 49%, rgba(127,0,21,.2) 50% 53%, transparent 54% 100%);
-            clip-path:polygon(18% 0, 82% 0, 100% 34%, 50% 100%, 0 34%);
-        }
-
-        .asset-icon.dollar {
-            color:#fff;
-            background:
-                radial-gradient(circle at 34% 24%, rgba(255,255,255,.46), transparent 1rem),
-                linear-gradient(145deg, #4ce087, #128b52 58%, #06351f);
-            border-color:rgba(76,224,135,.28);
-            box-shadow:0 14px 32px rgba(18,139,82,.22), inset 0 0 0 1px rgba(255,255,255,.16);
-        }
-
-        .asset-icon.dollar::before {
-            width:22px;
-            height:22px;
-            background:rgba(255,255,255,.96);
-            border-radius:50%;
-            box-shadow:0 0 16px rgba(255,255,255,.18);
-        }
-
-        .asset-icon.dollar::after {
-            content:"$";
-            color:#117445;
-            font-size:16px;
-            font-weight:900;
-            line-height:1;
-            transform:translateY(-1px);
-        }
-
-        .transfer-list {
-            display:grid;
-            gap:10px;
-            position:relative;
-            z-index:1;
-            touch-action:pan-y;
-        }
-
-        .transfer-card {
-            display:grid;
-            grid-template-columns:auto minmax(0, 1fr) auto;
-            align-items:center;
-            gap:13px;
-            padding:13px;
-            border-radius:18px;
-            background:rgba(255,255,255,.08);
-            border:1px solid rgba(255,255,255,.12);
-        }
-
-        .transfer-card.incoming {
-            background:linear-gradient(145deg, rgba(76,224,135,.13), rgba(255,255,255,.07));
-        }
-
-        .transfer-card.outgoing {
-            background:linear-gradient(145deg, rgba(255,49,80,.16), rgba(255,255,255,.06));
-        }
-
-        .transfer-amount {
-            text-align:right;
-            font-weight:900;
-            white-space:nowrap;
-            display:grid;
-            justify-items:end;
-            gap:6px;
-            color:#fff;
-        }
-
-        .direction-pill {
-            display:inline-flex;
-            align-items:center;
-            justify-content:center;
-            min-width:72px;
-            border-radius:999px;
-            padding:5px 9px;
-            font-size:.72rem;
-            font-weight:900;
-            background:rgba(255,255,255,.12);
-            color:#fff;
-        }
-
-        .asset-label {
-            display:inline-flex;
-            align-items:center;
-            gap:6px;
-            margin-top:5px;
-            color:#d8c8ca;
-            font-size:.76rem;
-            font-weight:800;
-        }
-
-        .pager {
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            gap:10px;
-            margin-top:14px;
-            position:relative;
-            z-index:1;
-        }
-
-        .pager-btn {
-            border:1px solid rgba(255,255,255,.14);
-            background:rgba(255,255,255,.09);
-            color:#fff;
-            text-decoration:none;
-            border-radius:999px;
-            min-width:42px;
-            height:36px;
-            display:inline-flex;
-            align-items:center;
-            justify-content:center;
-            font-weight:900;
-        }
-
-        .pager-btn.disabled {
-            opacity:.35;
-            pointer-events:none;
-        }
-
-        .pager-state { color:#d8c8ca; font-size:.84rem; }
-
-        .status-pill,
-        .result-pill {
-            border-radius:999px;
-            padding:4px 9px;
-            font-size:.72rem;
-            font-weight:800;
-            background:rgba(210,10,34,.1);
-            color:var(--blood);
-        }
-
-        .status-pill.off,
-        .result-pill.lose {
-            background:rgba(21,21,26,.08);
-            color:#5f5b60;
-        }
-
-        .value { font-size:1.72rem; font-weight:900; line-height:1; color:#111014; text-align:right; }
-        .label { color:var(--muted); font-size:.82rem; margin-top:0; }
-
-        .section {
-            margin-top:18px;
-            padding:1px;
-            border-radius:calc(var(--radius) + 1px);
-            background:linear-gradient(135deg, rgba(210,10,34,.36), rgba(255,255,255,.34), rgba(127,0,21,.18));
-        }
-
-        .section-card {
-            padding:20px;
-            background:
-                linear-gradient(145deg, rgba(33,2,8,.92), rgba(9,9,11,.9)),
-                radial-gradient(circle at 94% 8%, rgba(255,49,80,.2), transparent 14rem);
-            color:#f8f2ef;
-            box-shadow:0 24px 70px rgba(0,0,0,.18);
-        }
-
-        .section-card.light {
-            background:var(--paper);
-            color:var(--ink);
-        }
-
-        .section-head {
-            display:flex;
-            align-items:flex-end;
-            justify-content:space-between;
-            gap:12px;
-            margin-bottom:12px;
-            position:relative;
-            z-index:1;
-        }
-
-        .section-label { color:#b8a7a7; font-size:.78rem; }
-        .light .section-label { color:var(--muted); }
-
-        .items { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; position:relative; z-index:1; }
-        .item {
-            background:rgba(255,255,255,.96);
-            color:#1b1a1e;
-            border:1px solid rgba(105,0,11,.1);
-            border-radius:16px;
-            padding:12px;
-            display:grid;
-            grid-template-columns:minmax(0,1fr) auto;
-            align-items:center;
-            gap:12px;
-            box-shadow:0 10px 24px rgba(45,6,10,.06);
-        }
-
-        .item-title { font-weight:700; color:#211f24; }
-        .item strong { display:inline-flex; align-items:center; justify-content:flex-end; gap:8px; min-width:92px; text-align:right; }
-        .item.stat-item { background:linear-gradient(145deg, #fff, #fff4f6); border-color:rgba(127,0,21,.16); }
-
-        .roles-list { display:grid; gap:10px; position:relative; z-index:1; }
-        .role-card {
-            display:grid;
-            grid-template-columns:auto minmax(0,1fr) auto;
-            align-items:center;
-            gap:12px;
-            padding:13px;
-            border-radius:16px;
-            background:linear-gradient(145deg, rgba(255,255,255,.96), rgba(255,246,247,.92));
-            border:1px solid rgba(127,0,21,.12);
-            color:#1b1a1e;
-            box-shadow:0 10px 24px rgba(45,6,10,.06);
-        }
-        .role-card .status-pill { color:#fff; background:linear-gradient(135deg, var(--blood), var(--blood-2)); }
-
-        .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-        .row {
-            display:flex;
-            gap:12px;
-            align-items:center;
-            justify-content:space-between;
-            border-bottom:1px solid rgba(255,255,255,.12);
-            padding:13px 0;
-            position:relative;
-            z-index:1;
-        }
-        .light .row { border-bottom:1px solid rgba(105,0,11,.1); }
-        .row:last-child { border-bottom:0; }
-        .name { min-width:0; overflow-wrap:anywhere; }
-
-        @media (max-width:860px) {
-            .profile-hero { grid-template-columns:1fr; }
-            .profile-card { grid-template-columns:1fr; min-height:0; }
-            .avatar-panel { min-height:180px; }
-        }
-
-        @media (max-width:640px) {
-            .wrap { width:min(100% - 22px, 1120px); padding-top:22px; }
-            .profile-main { padding:22px; }
-            .avatar-slot { width:104px; height:104px; border-radius:26px; font-size:2.6rem; }
-            .metrics-panel,.items,.two { grid-template-columns:1fr; }
-            .role-card { grid-template-columns:auto minmax(0,1fr); }
-            .role-card .status-pill { grid-column:2; justify-self:start; }
-            .transfer-card { grid-template-columns:46px minmax(0, 1fr); align-items:flex-start; padding:14px; }
-            .transfer-amount {
-                grid-column:1 / -1;
-                grid-template-columns:1fr auto;
-                align-items:center;
-                justify-items:stretch;
-                text-align:left;
-                padding:10px 12px;
-                border-radius:14px;
-                background:rgba(255,255,255,.08);
-                margin-top:2px;
-            }
-            .transfer-amount > div { font-size:1.1rem; }
-            .direction-pill { justify-self:end; }
-            .row { align-items:flex-start; }
-        }
-    </style>
+    <meta name="theme-color" content="#10090c">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ user.full_name|default:user.mention|striptags }} — BloodyMafia</title>
+    <link rel="stylesheet" href="{% static 'main/profile.css' %}">
+    <script src="{% static 'main/profile.js' %}" defer></script>
 </head>
 <body>
-    <main class="wrap">
-        <section class="profile-hero">
-            <div class="profile-card">
-                <div class="avatar-panel">
-                    <div class="avatar-slot">{{ user.full_name|default:user.mention|striptags|slice:":1"|upper }}</div>
-                </div>
-                <div class="profile-main">
-                    <div class="eyebrow">BloodyMafia Profile</div>
-                    <h1>{{ user.full_name|default:user.mention|striptags }}</h1>
-                    <div class="muted" style="margin-top:8px">{{ user.mention|striptags }} | {{ user.user_id }}</div>
-                    <div class="badges">
-                        {% if is_vip %}<span class="badge green">VIP</span>{% endif %}
-                        {% if is_blocked %}<span class="badge red">Bloklangan</span>{% endif %}
-                        <span class="badge">Shu oy ball: {{ score }}</span>
-                    </div>
-                </div>
-            </div>
+    <main>
+        <section id="top" class="identity-stage" aria-labelledby="profile-name">
+            <header class="profile-header">
+                <a class="brand" href="{% url 'index' %}" aria-label="BloodyMafia bosh sahifa">
+                    <span class="brand-mark">BM</span>
+                    <span>BloodyMafia<small>O‘yinchi profili</small></span>
+                </a>
+                <a class="home-link" href="{% url 'index' %}">Bosh sahifa <span aria-hidden="true">↗</span></a>
+            </header>
 
-            <div class="metrics-panel">
-                <div class="metric"><span class="mini-icon money"></span><div class="label">Dollar</div><div class="value">{{ profile.dollar|default:0 }}</div></div>
-                <div class="metric"><span class="mini-icon gem"></span><div class="label">Olmos</div><div class="value">{{ profile.diamond|default:0 }}</div></div>
-                <div class="metric"><span class="mini-icon xcoin"></span><div class="label">XCoin</div><div class="value">{{ xcoin_wallet.xcoin|default:0 }}</div></div>
-                <div class="metric"><span class="mini-icon target"></span><div class="label">Shu oy ball</div><div class="value">{{ score }}</div></div>
-            </div>
-        </section>
-
-        {% if profile %}
-        <section class="section">
-            <div class="section-card light">
-                <div class="section-head">
-                    <h2>Inventar va himoyalar</h2>
-                    <div class="section-label">statuslar</div>
-                </div>
-                <div class="items">
-                    <div class="item"><span class="item-title"><span class="mini-icon shield"></span>Himoya</span><strong>{{ profile.himoya }} <span class="status-pill {% if not profile.on_himoya %}off{% endif %}">{% if profile.on_himoya %}ON{% else %}OFF{% endif %}</span></strong></div>
-                    <div class="item"><span class="item-title"><span class="mini-icon doc"></span>Hujjat</span><strong>{{ profile.hujjat }} <span class="status-pill {% if not profile.on_hujjat %}off{% endif %}">{% if profile.on_hujjat %}ON{% else %}OFF{% endif %}</span></strong></div>
-                    <div class="item"><span class="item-title"><span class="mini-icon shield"></span>Osishdan himoya</span><strong>{{ profile.osishdan_himoya }} <span class="status-pill {% if not profile.on_osishdan_himoya %}off{% endif %}">{% if profile.on_osishdan_himoya %}ON{% else %}OFF{% endif %}</span></strong></div>
-                    <div class="item"><span class="item-title"><span class="mini-icon shield"></span>Geroy himoya</span><strong>{{ profile.geroy_himoya }} <span class="status-pill {% if not profile.on_geroy_himoya %}off{% endif %}">{% if profile.on_geroy_himoya %}ON{% else %}OFF{% endif %}</span></strong></div>
-                    <div class="item stat-item"><span class="item-title"><span class="mini-icon target"></span>G'alaba</span><strong>{{ profile.wins|default:0 }}</strong></div>
-                    <div class="item stat-item"><span class="item-title"><span class="mini-icon game"></span>Barcha o'yinlar</span><strong>{{ profile.games_count|default:0 }}</strong></div>
-                </div>
-            </div>
-        </section>
-        {% endif %}
-
-        <section class="section">
-            <div class="section-card light">
-                <div class="section-head">
-                    <h2>Faol rollar</h2>
-                    <div class="section-label">{{ active_roles|length }} ta</div>
-                </div>
-                <div class="roles-list">
-                    {% for active_role in active_roles %}
-                    <div class="role-card">
-                        <span class="mini-icon role"></span>
-                        <div class="name">
-                            <strong>{{ active_role.role }}</strong>
-                            <div class="muted">{{ active_role.created_at|date:"d.m.Y H:i" }}</div>
+            <div class="identity-center">
+                <div class="intro-copy"><span class="eyebrow">Har bir o‘yinchining o‘z hikoyasi bor</span><p>Shahardagi shaxsingiz.</p></div>
+                <article class="identity-card" aria-label="O‘yinchi ID kartasi">
+                    <div class="card-topline"><span><span class="card-suit" aria-hidden="true">♠</span> BLOODYMAFIA</span><span>O‘YINCHI KARTASI</span></div>
+                    <div class="card-body">
+                        <div class="portrait-panel" aria-hidden="true">
+                            <span class="portrait-corner">BM / ID</span>
+                            <div class="portrait-initial">{{ user.full_name|default:user.mention|striptags|slice:":1"|upper }}</div>
+                            <span class="portrait-suit">♠</span>
+                            <span class="portrait-caption">BLOODY MAFIA CLUB</span>
                         </div>
-                        <span class="status-pill">ACTIVE</span>
-                    </div>
-                    {% empty %}
-                    <p class="muted">Yo'q</p>
-                    {% endfor %}
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="transfers-section"
-                 data-prev-url="{% if transfers_page.has_previous %}?transfers_page={{ transfers_page.previous_page_number }}#transfers-section{% endif %}"
-                 data-next-url="{% if transfers_page.has_next %}?transfers_page={{ transfers_page.next_page_number }}#transfers-section{% endif %}">
-            <div class="section-card">
-                <div class="section-head">
-                    <h2>O'tkazmalar</h2>
-                    <div class="section-label">sahifa {{ transfers_page.number }} / {{ transfers_page.paginator.num_pages }}</div>
-                </div>
-                <div class="transfer-list">
-                    {% for t in transfers_page %}
-                    <div class="transfer-card {% if t.to_user_id == user.id %}incoming{% else %}outgoing{% endif %}">
-                        <span class="asset-icon {% if t.type == 'diamond' %}diamond{% else %}dollar{% endif %}" aria-label="{{ t.type }}"></span>
-                        <div class="name">
-                            {% if t.to_user_id == user.id %}
-                                <strong>{{ t.from_user.full_name|default:t.from_user.mention|striptags }}</strong>
-                                <div class="section-label">Qabul qilindi | {{ t.created_at|date:"d.m.Y H:i" }}</div>
-                            {% else %}
-                                <strong>{{ t.to_user.full_name|default:t.to_user.mention|striptags }}</strong>
-                                <div class="section-label">Yuborildi | {{ t.created_at|date:"d.m.Y H:i" }}</div>
-                            {% endif %}
-                            <div class="asset-label">{% if t.type == 'diamond' %}Olmos{% else %}Dollar{% endif %}</div>
-                        </div>
-                        <div class="transfer-amount">
-                            <div>{{ t.amount }}</div>
-                            <span class="direction-pill">{% if t.to_user_id == user.id %}Kirim{% else %}Chiqim{% endif %}</span>
+                        <div class="card-identity">
+                            <span class="field-label">O‘yinchi</span>
+                            <h1 id="profile-name">{{ user.full_name|default:user.mention|striptags }}</h1>
+                            <p class="player-mention">{{ user.mention|striptags }}</p>
+                            <dl class="identity-fields">
+                                <div><dt>Telegram ID</dt><dd class="player-id">{{ user.user_id }}</dd></div>
+                                <div><dt>A’zolik</dt><dd>{% if is_vip %}<span class="membership vip">♛ VIP a’zo</span>{% else %}<span class="membership">O‘yinchi</span>{% endif %}</dd></div>
+                            </dl>
+                            {% if is_blocked %}<span class="blocked-badge">Bloklangan</span>{% endif %}
                         </div>
                     </div>
-                    {% empty %}
-                    <p class="section-label">Transfer yo'q.</p>
-                    {% endfor %}
-                </div>
-                <div class="pager">
-                    <a class="pager-btn {% if not transfers_page.has_previous %}disabled{% endif %}" href="{% if transfers_page.has_previous %}?transfers_page={{ transfers_page.previous_page_number }}#transfers-section{% else %}#{% endif %}" aria-label="Oldingi sahifa">‹</a>
-                    <span class="pager-state">{{ transfers_page.start_index }}-{{ transfers_page.end_index }} / {{ transfers_page.paginator.count }}</span>
-                    <a class="pager-btn {% if not transfers_page.has_next %}disabled{% endif %}" href="{% if transfers_page.has_next %}?transfers_page={{ transfers_page.next_page_number }}#transfers-section{% else %}#{% endif %}" aria-label="Keyingi sahifa">›</a>
-                </div>
+                    <div class="card-bottomline"><span>SHAHAR UXLAYDI. O‘YIN BOSHLANADI.</span><span class="barcode" aria-hidden="true"></span><span class="card-serial">ID / {{ user.user_id }}</span></div>
+                </article>
+                <span class="identity-caption">BloodyMafia · O‘yinchi identifikatsiyasi</span>
             </div>
+
+            <a class="scroll-cue" href="#overview"><span>Profilni kashf eting</span><span class="scroll-arrow" aria-hidden="true">↓</span></a>
+            <span class="stage-decoration" aria-hidden="true">♠</span>
         </section>
 
-        <section class="section" id="activity">
-            <div class="section-card light">
-                <div class="section-head">
-                    <h2>Faollik</h2>
-                    <div class="section-label">o'yinlar va guruhlar</div>
-                </div>
-                <div class="two">
-                    <div>
-                        <div class="section-label">So'nggi o'yinlar</div>
-                        {% for gp in games_page %}
-                        <div class="row">
-                            <div class="name">{{ gp.game.chat.title }}<div class="muted">{{ gp.role }} | {{ gp.game.created_at|date:"d.m.Y H:i" }}</div></div>
-                            <strong><span class="result-pill {% if not gp.win %}lose{% endif %}">{% if gp.win %}Win{% else %}Lose{% endif %}</span></strong>
+        <div class="profile-details" id="profile-details">
+            <div class="details-wrap">
+                <section class="overview" id="overview" aria-labelledby="overview-title">
+                    <div class="overview-heading"><div><span class="eyebrow">O‘yinchi dosyesi</span><h2 id="overview-title">O‘yin ortidagi raqamlar.</h2><p>Balans, imkoniyatlar va shahardagi faoliyat.</p></div><span class="chapter-number" aria-hidden="true">BM / DOSYE</span></div>
+                    <nav class="section-nav" aria-label="Profil bo‘limlari"><a href="#overview">Umumiy</a>{% if profile %}<a href="#inventory">Inventar</a>{% endif %}<a href="#transfers-section">O‘tkazmalar</a><a href="#activity">Faollik</a></nav>
+                    <div class="metrics-panel">
+                        <div class="metric"><span class="mini-icon money" aria-hidden="true"></span><span class="label">Dollar</span><strong class="value">{{ profile.dollar|default:0 }}</strong><span class="metric-note">O‘yin balansi</span></div>
+                        <div class="metric"><span class="mini-icon gem" aria-hidden="true"></span><span class="label">Olmos</span><strong class="value">{{ profile.diamond|default:0 }}</strong><span class="metric-note">Premium valyuta</span></div>
+                        <div class="metric"><span class="mini-icon xcoin" aria-hidden="true"></span><span class="label">XCoin</span><strong class="value">{{ xcoin_wallet.xcoin|default:0 }}</strong><span class="metric-note">XCoin hamyoni</span></div>
+                        <div class="metric score-metric"><span class="mini-icon target" aria-hidden="true"></span><span class="label">Shu oy ball</span><strong class="value">{{ score }}</strong><span class="metric-note">Oylik natija</span></div>
+                    </div>
+                </section>
+                {% if profile %}
+                <section class="section" id="inventory">
+                    <div class="section-card light">
+                        <div class="section-head">
+                            <h2>Inventar va himoyalar</h2>
+                            <div class="section-label">O‘yin uchun tayyorgarlik</div>
                         </div>
-                        {% empty %}<p class="muted">O'yinlar topilmadi.</p>{% endfor %}
+                        <div class="items">
+                            <div class="item"><span class="item-title"><span class="mini-icon shield"></span>Himoya</span><strong>{{ profile.himoya }} <span class="status-pill {% if not profile.on_himoya %}off{% endif %}">{% if profile.on_himoya %}Yoqilgan{% else %}O‘chiq{% endif %}</span></strong></div>
+                            <div class="item"><span class="item-title"><span class="mini-icon doc"></span>Hujjat</span><strong>{{ profile.hujjat }} <span class="status-pill {% if not profile.on_hujjat %}off{% endif %}">{% if profile.on_hujjat %}Yoqilgan{% else %}O‘chiq{% endif %}</span></strong></div>
+                            <div class="item"><span class="item-title"><span class="mini-icon shield"></span>Osishdan himoya</span><strong>{{ profile.osishdan_himoya }} <span class="status-pill {% if not profile.on_osishdan_himoya %}off{% endif %}">{% if profile.on_osishdan_himoya %}Yoqilgan{% else %}O‘chiq{% endif %}</span></strong></div>
+                            <div class="item"><span class="item-title"><span class="mini-icon shield"></span>Geroy himoya</span><strong>{{ profile.geroy_himoya }} <span class="status-pill {% if not profile.on_geroy_himoya %}off{% endif %}">{% if profile.on_geroy_himoya %}Yoqilgan{% else %}O‘chiq{% endif %}</span></strong></div>
+                            <div class="item stat-item"><span class="item-title"><span class="mini-icon target"></span>G'alaba</span><strong>{{ profile.wins|default:0 }}</strong></div>
+                            <div class="item stat-item"><span class="item-title"><span class="mini-icon game"></span>Barcha o'yinlar</span><strong>{{ profile.games_count|default:0 }}</strong></div>
+                        </div>
+                    </div>
+                </section>
+                {% endif %}
+
+                <section class="section">
+                    <div class="section-card light">
+                        <div class="section-head">
+                            <h2>Faol rollar</h2>
+                            <div class="section-label">{{ active_roles|length }} ta</div>
+                        </div>
+                        <div class="roles-list">
+                            {% for active_role in active_roles %}
+                            <div class="role-card">
+                                <span class="mini-icon role"></span>
+                                <div class="name">
+                                    <strong>{{ active_role.role }}</strong>
+                                    <div class="muted">{{ active_role.created_at|date:"d.m.Y H:i" }}</div>
+                                </div>
+                                <span class="status-pill">Faol</span>
+                            </div>
+                            {% empty %}
+                            <div class="empty-state"><span class="mini-icon role" aria-hidden="true"></span><p>Hozircha faol rollar yo‘q.</p><small>Faollashtirilgan rollar shu yerda ko‘rinadi.</small></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section" id="transfers-section"
+                         data-prev-url="{% if transfers_page.has_previous %}?transfers_page={{ transfers_page.previous_page_number }}#transfers-section{% endif %}"
+                         data-next-url="{% if transfers_page.has_next %}?transfers_page={{ transfers_page.next_page_number }}#transfers-section{% endif %}">
+                    <div class="section-card">
+                        <div class="section-head">
+                            <h2>O'tkazmalar</h2>
+                            <div class="section-label">sahifa {{ transfers_page.number }} / {{ transfers_page.paginator.num_pages }}</div>
+                        </div>
+                        <div class="transfer-list">
+                            {% for t in transfers_page %}
+                            <div class="transfer-card {% if t.to_user_id == user.id %}incoming{% else %}outgoing{% endif %}">
+                                <span class="asset-icon {% if t.type == 'diamond' %}diamond{% else %}dollar{% endif %}" aria-label="{{ t.type }}"></span>
+                                <div class="name">
+                                    {% if t.to_user_id == user.id %}
+                                        <strong>{{ t.from_user.full_name|default:t.from_user.mention|striptags }}</strong>
+                                        <div class="section-label">Qabul qilindi | {{ t.created_at|date:"d.m.Y H:i" }}</div>
+                                    {% else %}
+                                        <strong>{{ t.to_user.full_name|default:t.to_user.mention|striptags }}</strong>
+                                        <div class="section-label">Yuborildi | {{ t.created_at|date:"d.m.Y H:i" }}</div>
+                                    {% endif %}
+                                    <div class="asset-label">{% if t.type == 'diamond' %}Olmos{% else %}Dollar{% endif %}</div>
+                                </div>
+                                <div class="transfer-amount">
+                                    <div>{% if t.to_user_id == user.id %}+{% else %}−{% endif %}{{ t.amount }}</div>
+                                    <span class="direction-pill">{% if t.to_user_id == user.id %}Kirim{% else %}Chiqim{% endif %}</span>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="empty-state"><span class="empty-symbol" aria-hidden="true">↗</span><p>Hali o‘tkazmalar yo‘q.</p><small>Kirim va chiqimlar tarixi shu yerda saqlanadi.</small></div>
+                            {% endfor %}
+                        </div>
                         <div class="pager">
-                            <a class="pager-btn {% if not games_page.has_previous %}disabled{% endif %}" href="{% if games_page.has_previous %}?games_page={{ games_page.previous_page_number }}#activity{% else %}#{% endif %}" aria-label="Oldingi o'yinlar">‹</a>
-                            <span class="pager-state">{{ games_page.start_index }}-{{ games_page.end_index }} / {{ games_page.paginator.count }}</span>
-                            <a class="pager-btn {% if not games_page.has_next %}disabled{% endif %}" href="{% if games_page.has_next %}?games_page={{ games_page.next_page_number }}#activity{% else %}#{% endif %}" aria-label="Keyingi o'yinlar">›</a>
+                            {% if transfers_page.has_previous %}<a class="pager-btn" href="?transfers_page={{ transfers_page.previous_page_number }}#transfers-section" aria-label="Oldingi sahifa">‹</a>{% else %}<span class="pager-btn disabled" aria-disabled="true" aria-label="Oldingi sahifa">‹</span>{% endif %}
+                            <span class="pager-state">{{ transfers_page.start_index }}-{{ transfers_page.end_index }} / {{ transfers_page.paginator.count }}</span>
+                            {% if transfers_page.has_next %}<a class="pager-btn" href="?transfers_page={{ transfers_page.next_page_number }}#transfers-section" aria-label="Keyingi sahifa">›</a>{% else %}<span class="pager-btn disabled" aria-disabled="true" aria-label="Keyingi sahifa">›</span>{% endif %}
                         </div>
                     </div>
-                    <div>
-                        <div class="section-label">Guruh hisoblari</div>
-                        {% for group in groups_page %}
-                        <div class="row">
-                            <div class="name">{% if group.chat %}{{ group.chat.title }}{% else %}ID: {{ group.chat_id }}{% endif %}</div>
-                            <strong>{{ group.total }}</strong>
-                        </div>
-                        {% empty %}<p class="muted">Guruh o'tkazmalari yo'q.</p>{% endfor %}
-                        <div class="pager">
-                            <a class="pager-btn {% if not groups_page.has_previous %}disabled{% endif %}" href="{% if groups_page.has_previous %}?groups_page={{ groups_page.previous_page_number }}#activity{% else %}#{% endif %}" aria-label="Oldingi guruhlar">‹</a>
-                            <span class="pager-state">{{ groups_page.start_index }}-{{ groups_page.end_index }} / {{ groups_page.paginator.count }}</span>
-                            <a class="pager-btn {% if not groups_page.has_next %}disabled{% endif %}" href="{% if groups_page.has_next %}?groups_page={{ groups_page.next_page_number }}#activity{% else %}#{% endif %}" aria-label="Keyingi guruhlar">›</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+                </section>
 
-        {% if geroy or pairs %}
-        <section class="section">
-            <div class="section-card">
-                <div class="section-head">
-                    <h2>Qo'shimcha</h2>
-                    <div class="section-label">geroy va paralar</div>
-                </div>
-                <div class="two">
-                    <div>
-                        <div class="section-label">Geroy</div>
-                        {% if geroy %}
-                        <div class="row"><div class="name">{{ geroy.name }}<div class="section-label">Level {{ geroy.level }}</div></div><strong>{{ geroy.ball }} ball</strong></div>
-                        {% else %}<p class="section-label">Geroy yo'q.</p>{% endif %}
+                <section class="section" id="activity">
+                    <div class="section-card light">
+                        <div class="section-head">
+                            <h2>Faollik</h2>
+                            <div class="section-label">o'yinlar va guruhlar</div>
+                        </div>
+                        <div class="two">
+                            <div>
+                                <div class="section-label">So'nggi o'yinlar</div>
+                                {% for gp in games_page %}
+                                <div class="row">
+                                    <div class="name">{{ gp.game.chat.title }}<div class="muted">{{ gp.role }} | {{ gp.game.created_at|date:"d.m.Y H:i" }}</div></div>
+                                    <strong><span class="result-pill {% if not gp.win %}lose{% endif %}">{% if gp.win %}G‘alaba{% else %}Mag‘lubiyat{% endif %}</span></strong>
+                                </div>
+                                {% empty %}<p class="empty-note">Hali o‘yinlar tarixi yo‘q.</p>{% endfor %}
+                                <div class="pager">
+                                    {% if games_page.has_previous %}<a class="pager-btn" href="?games_page={{ games_page.previous_page_number }}#activity" aria-label="Oldingi o'yinlar">‹</a>{% else %}<span class="pager-btn disabled" aria-disabled="true" aria-label="Oldingi o'yinlar">‹</span>{% endif %}
+                                    <span class="pager-state">{{ games_page.start_index }}-{{ games_page.end_index }} / {{ games_page.paginator.count }}</span>
+                                    {% if games_page.has_next %}<a class="pager-btn" href="?games_page={{ games_page.next_page_number }}#activity" aria-label="Keyingi o'yinlar">›</a>{% else %}<span class="pager-btn disabled" aria-disabled="true" aria-label="Keyingi o'yinlar">›</span>{% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <div class="section-label">Guruh hisoblari</div>
+                                {% for group in groups_page %}
+                                <div class="row">
+                                    <div class="name">{% if group.chat %}{{ group.chat.title }}{% else %}ID: {{ group.chat_id }}{% endif %}</div>
+                                    <strong>{{ group.total }}</strong>
+                                </div>
+                                {% empty %}<p class="empty-note">Hali guruh o‘tkazmalari yo‘q.</p>{% endfor %}
+                                <div class="pager">
+                                    {% if groups_page.has_previous %}<a class="pager-btn" href="?groups_page={{ groups_page.previous_page_number }}#activity" aria-label="Oldingi guruhlar">‹</a>{% else %}<span class="pager-btn disabled" aria-disabled="true" aria-label="Oldingi guruhlar">‹</span>{% endif %}
+                                    <span class="pager-state">{{ groups_page.start_index }}-{{ groups_page.end_index }} / {{ groups_page.paginator.count }}</span>
+                                    {% if groups_page.has_next %}<a class="pager-btn" href="?groups_page={{ groups_page.next_page_number }}#activity" aria-label="Keyingi guruhlar">›</a>{% else %}<span class="pager-btn disabled" aria-disabled="true" aria-label="Keyingi guruhlar">›</span>{% endif %}
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="section-label">Paralar</div>
-                        {% for pair in pairs %}
-                        <div class="row"><div class="name">{{ pair.user1.full_name|default:pair.user1.mention|striptags }} / {{ pair.user2.full_name|default:pair.user2.mention|striptags }}</div><span class="section-label">{{ pair.created_at|date:"d.m.Y" }}</span></div>
-                        {% empty %}<p class="section-label">Para yo'q.</p>{% endfor %}
+                </section>
+
+                {% if geroy or pairs %}
+                <section class="section">
+                    <div class="section-card">
+                        <div class="section-head">
+                            <h2>Geroy va paralar</h2>
+                            <div class="section-label">O‘yindagi hamrohlar</div>
+                        </div>
+                        <div class="two">
+                            <div>
+                                <div class="section-label">Geroy</div>
+                                {% if geroy %}
+                                <div class="row"><div class="name">{{ geroy.name }}<div class="section-label">{{ geroy.level }}-daraja</div></div><strong>{{ geroy.ball }} ball</strong></div>
+                                {% else %}<p class="section-label">Geroy yo'q.</p>{% endif %}
+                            </div>
+                            <div>
+                                <div class="section-label">Paralar</div>
+                                {% for pair in pairs %}
+                                <div class="row"><div class="name">{{ pair.user1.full_name|default:pair.user1.mention|striptags }} / {{ pair.user2.full_name|default:pair.user2.mention|striptags }}</div><span class="section-label">{{ pair.created_at|date:"d.m.Y" }}</span></div>
+                                {% empty %}<p class="section-label">Para yo'q.</p>{% endfor %}
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </section>
+                {% endif %}
             </div>
-        </section>
-        {% endif %}
+            <footer class="profile-footer"><a class="brand" href="{% url 'index' %}"><span class="brand-mark">BM</span><span>BloodyMafia</span></a><span>Har bir tun — yangi hikoya.</span><a href="#top">Yuqoriga ↑</a></footer>
+        </div>
     </main>
-    <script>
-        (() => {
-            const area = document.getElementById("transfers-section");
-            if (!area) return;
-
-            let startX = 0;
-            let startY = 0;
-            let tracking = false;
-
-            area.addEventListener("pointerdown", (event) => {
-                startX = event.clientX;
-                startY = event.clientY;
-                tracking = true;
-            });
-
-            area.addEventListener("pointerup", (event) => {
-                if (!tracking) return;
-                tracking = false;
-
-                const dx = event.clientX - startX;
-                const dy = event.clientY - startY;
-                if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-
-                const target = dx < 0 ? area.dataset.nextUrl : area.dataset.prevUrl;
-                if (target) window.location.href = target;
-            });
-
-            area.addEventListener("pointercancel", () => {
-                tracking = false;
-            });
-        })();
-    </script>
 </body>
 </html>
