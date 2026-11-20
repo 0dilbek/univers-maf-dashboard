@@ -24,6 +24,7 @@ from .models import (
 )
 from main.models import GroupOwner
 from .utils.time import cleanup_old_crocodile_guesses, get_week_start
+from .utils.vip import build_vip_subscription
 from .utils.top_players import (
     DEFAULT_TOP_PLAYER_PERIOD,
     TOP_PLAYER_PERIODS,
@@ -212,7 +213,7 @@ def users_list(request):
 def user_detail(request, user_id):
     user = get_object_or_404(User, id=user_id)
     profile = Profile.objects.filter(user=user).first()
-    is_vip = VipUser.objects.filter(user=user).exists()
+    vip_subscription = build_vip_subscription(VipUser.objects.filter(user=user).first())
     is_blocked = BlockedUser.objects.filter(user=user).exists()
     transfers_sent = _with_chat_title(Transfer.objects.filter(from_user=user)).order_by('-created_at')[:20]
     transfers_received = _with_chat_title(Transfer.objects.filter(to_user=user)).order_by('-created_at')[:20]
@@ -221,13 +222,34 @@ def user_detail(request, user_id):
     context = {
         'user': user,
         'profile': profile,
-        'is_vip': is_vip,
+        'is_vip': vip_subscription is not None,
+        'vip_subscription': vip_subscription,
         'is_blocked': is_blocked,
         'transfers_sent': transfers_sent,
         'transfers_received': transfers_received,
         'pairs': pairs,
     }
     return render(request, 'bot/user_detail.html', context)
+
+
+@login_required
+@require_POST
+def cancel_user_vip(request, user_id):
+    with transaction.atomic():
+        # Use the bot's purchase/expiry lock so a renewal cannot be overwritten.
+        user = get_object_or_404(User.objects.select_for_update(), id=user_id)
+        vip = VipUser.objects.filter(user=user).first()
+        now = timezone.now()
+        if build_vip_subscription(vip, now=now) is None:
+            messages.info(request, "Foydalanuvchining faol VIP obunasi yo'q.")
+        else:
+            # Keep the expired row for the bot's cleanup of boosts, extra paras,
+            # and VIP statuses. Deleting it here would bypass that cleanup.
+            vip.expires_at = now
+            vip.save(update_fields=['expires_at', 'updated_at'])
+            messages.success(request, 'VIP obunasi bekor qilindi.')
+
+    return redirect('user_detail', user_id=user.id)
 
 
 @login_required

@@ -1,4 +1,5 @@
 {% extends 'bot/base.html' %}
+{% load tz %}
 {% block title %}{{ user.full_name }} - MafiaDash{% endblock %}
 
 {% block content %}
@@ -7,7 +8,7 @@
     <div>
         <h1 style="margin:0;font-size:1.3rem">
             {{ user.full_name|default:user.mention|striptags|truncatechars:30 }}
-            {% if is_vip %}<span class="tg-badge tg-badge-vip ms-2">⭐ VIP</span>{% endif %}
+            {% if is_vip %}<span class="tg-badge tg-badge-vip ms-2">⭐ {{ vip_subscription.tier_label }}</span>{% endif %}
             {% if is_blocked %}<span class="tg-badge tg-badge-blocked ms-2">🚫 Bloklangan</span>{% endif %}
         </h1>
         <p style="margin:2px 0 0;color:#708499;font-size:0.85rem">{{ user.mention|striptags|truncatechars:30 }} · <code>{{ user.user_id }}</code></p>
@@ -15,6 +16,62 @@
 </div>
 
 <div class="row g-4">
+    {% if vip_subscription %}
+    <div class="col-12">
+        <section class="tg-card" id="vip-subscription" aria-labelledby="vip-subscription-title">
+            <div class="tg-card-header flex-wrap gap-3">
+                <div class="title" id="vip-subscription-title">
+                    <i class="bi bi-star-fill" style="color:#ffd700" aria-hidden="true"></i>
+                    VIP obunasi
+                    <span class="tg-badge tg-badge-dollar">Faol</span>
+                </div>
+                <form method="post" action="{% url 'cancel_user_vip' user.id %}" onsubmit="return confirm('VIP obunasini bekor qilmoqchimisiz? Foydalanuvchi VIP imkoniyatlaridan foydalana olmaydi.');">
+                    {% csrf_token %}
+                    <button type="submit" class="tg-btn tg-btn-ghost tg-btn-sm" style="color:#f44336;border-color:#6a2020">
+                        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Obunani bekor qilish
+                    </button>
+                </form>
+            </div>
+            <div style="padding:20px">
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                    <span class="tg-badge tg-badge-vip">⭐ {{ vip_subscription.tier_label }}</span>
+                    <span style="color:#708499;font-size:.82rem">Obuna imkoniyatlari</span>
+                </div>
+                {% timezone "Asia/Tashkent" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4">
+                        <div style="background:#1c2631;border-radius:10px;padding:14px 16px;height:100%">
+                            <div style="color:#708499;font-size:.78rem;margin-bottom:6px">Boshlangan sana</div>
+                            <div style="color:#f5f5f5;font-weight:600">{{ vip_subscription.created_at|date:"d.m.Y H:i" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div style="background:#1c2631;border-radius:10px;padding:14px 16px;height:100%">
+                            <div style="color:#708499;font-size:.78rem;margin-bottom:6px">Tugash sanasi</div>
+                            <div style="color:#f5f5f5;font-weight:600">{{ vip_subscription.expires_at|date:"d.m.Y H:i" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div style="background:#1c2631;border-radius:10px;padding:14px 16px;height:100%">
+                            <div style="color:#708499;font-size:.78rem;margin-bottom:6px">Qolgan muddat</div>
+                            <div style="color:#ffd700;font-weight:600">{{ vip_subscription.days_left }} kun</div>
+                        </div>
+                    </div>
+                </div>
+                {% endtimezone %}
+                <ul class="row g-3 list-unstyled mb-0">
+                    {% for benefit in vip_subscription.benefits %}
+                    <li class="col-md-6 col-xl-4 d-flex align-items-start gap-2" style="color:#d0d9e3;font-size:.86rem">
+                        <i class="bi bi-check-circle-fill" style="color:#4dbe68" aria-hidden="true"></i>
+                        <span>{{ benefit }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    </div>
+    {% endif %}
+
     <!-- Profil kartasi -->
     {% if profile %}
     <div class="col-12">

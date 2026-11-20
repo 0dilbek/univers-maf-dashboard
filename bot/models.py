@@ -234,6 +234,8 @@ class TransferPrice(models.Model):
 
 class VipUser(models.Model):
     user = models.OneToOneField(User, related_name="vip", on_delete=models.CASCADE)
+    tier = models.CharField(max_length=10, default="plus")
+    expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

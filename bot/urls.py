@@ -6,6 +6,7 @@ urlpatterns = [
     path('shop-prices/', views.shop_prices, name='shop_prices'),
     path('users/', views.users_list, name='users'),
     path('users/<int:user_id>/', views.user_detail, name='user_detail'),
+    path('users/<int:user_id>/vip/cancel/', views.cancel_user_vip, name='cancel_user_vip'),
     path('transfers/', views.transfers_list, name='transfers'),
     path('vip/', views.vip_list, name='vip'),
     path('top/', views.top_players, name='top'),
