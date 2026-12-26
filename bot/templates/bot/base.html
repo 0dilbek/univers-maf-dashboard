@@ -18,7 +18,8 @@
         /* Sidebar */
         .sidebar {
             width: 260px;
-            min-height: 100vh;
+            height: 100vh;
+            height: 100dvh;
             background: #232e3c;
             position: fixed;
             top: 0; left: 0;
@@ -27,6 +28,19 @@
             border-right: 1px solid #1c2733;
             z-index: 1040;
             transition: transform .25s ease;
+            overflow: hidden;
+        }
+        .sidebar-nav {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        .sidebar-foot {
+            flex-shrink: 0;
+            padding: 12px 8px calc(16px + env(safe-area-inset-bottom));
+            border-top: 1px solid #1c2733;
         }
         .sidebar-brand {
             padding: 18px 20px;
@@ -279,6 +293,7 @@
             }
             .stat-card .value { font-size: 1.4rem; }
             .page-header h1 { font-size: 1.15rem; }
+            body.sidebar-open { overflow: hidden; }
         }
     </style>
 </head>
@@ -304,6 +319,7 @@
         </div>
     </div>
 
+    <div class="sidebar-nav">
     <div class="nav-section">
         <div class="nav-section-title">Asosiy</div>
         <div class="nav-item">
@@ -398,7 +414,8 @@
         </div>
     </div>
 
-    <div style="margin-top:auto;padding:12px 8px 16px">
+    </div>
+    <div class="sidebar-foot">
         <div style="padding:10px 12px;border-radius:10px;background:#1c2631;margin-bottom:8px;font-size:0.82rem;color:#708499;display:flex;align-items:center;gap:8px">
             <i class="bi bi-person-circle" style="font-size:1.1rem;color:#5288c1"></i>
             <span>{{ request.user.username }}</span>
@@ -433,10 +450,12 @@
     function openSidebar() {
         sidebar.classList.add('open');
         overlay.classList.add('show');
+        document.body.classList.add('sidebar-open');
     }
     function closeSidebar() {
         sidebar.classList.remove('open');
         overlay.classList.remove('show');
+        document.body.classList.remove('sidebar-open');
     }
 
     toggle.addEventListener('click', () => {
