@@ -16,6 +16,7 @@ urlpatterns = [
     path('blocked/unblock/<int:blocked_id>/', views.unblock_user, name='unblock_user'),
     path('geroys/', views.geroys_list, name='geroys'),
     path('giveaways/', views.giveaways_list, name='giveaways'),
+    path('referrals/', views.referrals_list, name='referrals'),
     path('chats/', views.chats_list, name='chats'),
     path('chats/<int:chat_id>/', views.chat_detail, name='chat_detail'),
     path('errors/', views.error_logs_list, name='error_logs'),

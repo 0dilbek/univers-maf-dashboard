@@ -1,11 +1,14 @@
 from datetime import datetime, time, timedelta
 import logging
+import re
+import secrets
 
 from django.conf import settings
 from django.core.cache import cache
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from django.http import Http404, JsonResponse
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Sum, Count, Q, Subquery, OuterRef, CharField, Exists
 from django.db.models.functions import Cast
 from django.core.paginator import Paginator
@@ -17,6 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .models import (
     User, BlockedUser, Profile, Transfer, VipUser, Para, Geroy, Chat, Giveaway,
+    CampaignLink,
     Game, GamePlayer, GamePhase, DiamondBuyStars, TransferPrice, GroupSubscription,
     BotErrorLog, ShopPrice, XCoinPrice, SubscriptionConfig, CrocodileProfile,
     CrocodileWord, CrocodileChat, CrocodileGame, CrocodileRound,
@@ -1326,3 +1330,40 @@ def crocodile_word_delete(request, word_id):
         if query:
             url += f"&q={query}"
     return redirect(url)
+
+
+_CAMPAIGN_ALPHABET = "abcdefghijkmnopqrstuvwxyz23456789"
+
+
+def _campaign_code():
+    return "".join(secrets.choice(_CAMPAIGN_ALPHABET) for _ in range(8))
+
+
+@login_required
+def referrals_list(request):
+    if request.method == "POST":
+        name = re.sub(r"\s+", " ", (request.POST.get("name") or "").strip())
+        if not name or len(name) > 80:
+            messages.error(request, "Referal nomi 1 dan 80 belgigacha bo'lsin.")
+            return redirect(f"{reverse('referrals')}?add=1")
+        created = None
+        for _ in range(5):
+            try:
+                created = CampaignLink.objects.create(name=name, code=_campaign_code())
+                break
+            except IntegrityError:
+                continue
+        if created is None:
+            messages.error(request, "Referal kodi yaratilmadi. Qayta urinib ko'ring.")
+            return redirect(f"{reverse('referrals')}?add=1")
+        messages.success(request, "Referal havola yaratildi.")
+        return redirect("referrals")
+
+    links = CampaignLink.objects.annotate(invited=Count("visits")).order_by("-created_at")
+    page = Paginator(links, 20).get_page(request.GET.get("page"))
+    for item in page.object_list:
+        item.invite_url = f"{settings.BOT_URL}?start=camp_{item.code}"
+    return render(request, "bot/referrals.html", {
+        "links": page,
+        "open_add": request.GET.get("add") == "1",
+    })

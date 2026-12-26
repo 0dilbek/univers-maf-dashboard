@@ -127,4 +127,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = '/panel/login/'
 LOGIN_REDIRECT_URL = '/panel/'
+BOT_URL = os.environ.get('BOT_URL', 'https://t.me/bloodymafiauzbot').rstrip('/')
 LOGOUT_REDIRECT_URL = '/panel/login/'

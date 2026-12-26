@@ -391,6 +391,11 @@
                 <i class="bi bi-gift"></i> Giveawaylar
             </a>
         </div>
+        <div class="nav-item">
+            <a href="{% url 'referrals' %}" class="nav-link {% if request.resolver_match.url_name == 'referrals' %}active{% endif %}">
+                <i class="bi bi-link-45deg"></i> Referallar
+            </a>
+        </div>
     </div>
 
     <div style="margin-top:auto;padding:12px 8px 16px">

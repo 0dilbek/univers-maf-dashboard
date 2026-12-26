@@ -941,3 +941,28 @@ class CrocodileScore(models.Model):
         db_table = "crocodile_scores"
         managed = False
         unique_together = (("game", "user"),)
+
+
+class CampaignLink(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    name = models.CharField(max_length=80)
+    code = models.CharField(max_length=32, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "campaign_links"
+        managed = False
+
+    def __str__(self):
+        return self.name
+
+
+class CampaignVisit(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    link = models.ForeignKey(CampaignLink, related_name="visits", on_delete=models.CASCADE)
+    user = models.OneToOneField(User, related_name="campaign_visit", on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "campaign_visits"
+        managed = False
