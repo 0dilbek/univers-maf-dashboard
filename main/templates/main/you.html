@@ -35,6 +35,10 @@
         linear-gradient(180deg, rgba(0,0,0,.42) 0 54px, rgba(0,0,0,.08) 90px, rgba(0,0,0,.18) 62%, rgba(7,3,5,.92) 100%),
         url("{% static 'main/you/hero.jpg' %}") center 28% / cover no-repeat;
     }
+    .stage.compact {
+      min-height: 0;
+      background: #10070a;
+    }
     .top {
       display: flex;
       align-items: center;
@@ -274,7 +278,25 @@
     .log-amt { margin: 6px 0; color: var(--gold); font-size: 18px; font-weight: 800; }
     .log-meta, .empty { color: var(--muted); font-size: 12px; }
     .empty { padding: 8px 16px 14px; }
-    .pager { display: flex; justify-content: space-between; margin-top: 8px; color: var(--gold); }
+    .back-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 14px 12px 0;
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 12px 0;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .pager .off { color: rgba(226, 192, 122, .35); }
     .hero-card, .shield, .statbox {
       margin: 0 12px;
       padding: 12px 2px;
@@ -313,9 +335,9 @@
 </head>
 <body>
   <div class="phone">
-    <section class="stage">
+    <section class="stage {% if focused %}compact{% endif %}">
       <header class="top">
-        <a class="back" href="{{ bot_url }}" aria-label="Bot">‹</a>
+        <a class="back" href="{% if focused %}{{ home_href }}{% else %}{{ bot_url }}{% endif %}" aria-label="{% if focused %}Orqaga{% else %}Bot{% endif %}">‹</a>
         <div class="brand">
           <img src="{% static 'main/you/logo.jpg' %}" alt="">
           <div>
@@ -325,6 +347,7 @@
         </div>
         <div class="menu" aria-hidden="true">⋮</div>
       </header>
+      {% if not focused %}
       <div class="hero-copy">
         <p class="kicker">/you</p>
         <h1>PROFIL</h1>
@@ -334,8 +357,10 @@
           <span></span>
         </div>
       </div>
+      {% endif %}
     </section>
 
+    {% if not focused %}
     <section class="card">
       <div class="who">
         <div class="portrait">
@@ -381,7 +406,6 @@
       </div>
     </section>
 
-    {% if tab == "wallet" %}
       <div class="periods">
         {% for item in periods %}<a class="{% if item.active %}on{% endif %}" href="{{ item.href }}">{{ item.label }}</a>{% endfor %}
       </div>
@@ -428,47 +452,60 @@
         <p><span class="glyph">{% include "main/you_icons.html" with name="scale" %}</span> Kirim - chiqim = joriy hisob</p>
         <strong>{{ dollar_in }} - {{ dollar_out }} = {% if dollar_net_negative %}-{% endif %}{{ dollar_net }}</strong>
       </section>
-      {% if not wallet_ready %}
-        <p class="empty">Hamyon yozuvi hali tayyor emas.</p>
-      {% elif flow_title %}
-        <section class="logs">
-          <div class="head">{{ flow_title }} <i></i></div>
-          {% for item in logs %}
-            <article class="log">
-              <div class="log-top"><b>{{ item.title }}</b><span class="pill">{{ item.direction }}</span></div>
-              <div class="log-amt">{% if item.incoming %}+{% else %}-{% endif %} {{ item.amount }} {{ item.currency }}</div>
-              <div class="log-meta"><span>Qolgan: {{ item.balance }}</span><span>{{ item.when }}</span></div>
-            </article>
-          {% empty %}
-            <p class="empty">Bu filtrda yozuv yo'q. Yangi amallar shu yerda chiqadi.</p>
-          {% endfor %}
-          {% if prev_href or next_href %}
-            <div class="pager">{% if prev_href %}<a href="{{ prev_href }}">Oldingi</a>{% else %}<span></span>{% endif %}{% if next_href %}<a href="{{ next_href }}">Keyingi</a>{% endif %}</div>
-          {% endif %}
+    {% else %}
+      <a class="back-row" href="{{ home_href }}">‹ Orqaga</a>
+      {% if flow_title %}
+        <div class="periods">
+          {% for item in periods %}<a class="{% if item.active %}on{% endif %}" href="{{ item.href }}">{{ item.label }}</a>{% endfor %}
+        </div>
+        {% if not wallet_ready %}
+          <p class="empty">Hamyon yozuvi hali tayyor emas.</p>
+        {% else %}
+          {% include "main/you_pager.html" %}
+          <section class="logs">
+            <div class="head">{{ flow_title }} <i></i></div>
+            {% for item in logs %}
+              <article class="log">
+                <div class="log-top"><b>{{ item.title }}</b><span class="pill">{{ item.direction }}</span></div>
+                <div class="log-amt">{% if item.incoming %}+{% else %}-{% endif %} {{ item.amount }} {{ item.currency }}</div>
+                <div class="log-meta"><span>Qolgan: {{ item.balance }}</span><span>{{ item.when }}</span></div>
+              </article>
+            {% empty %}
+              <p class="empty">Bu filtrda yozuv yo'q. Yangi amallar shu yerda chiqadi.</p>
+            {% endfor %}
+          </section>
+          {% include "main/you_pager.html" %}
+        {% endif %}
+      {% elif tab == "heroes" %}
+        {% include "main/you_pager.html" %}
+        <section class="card" style="margin-top:14px">
+          <div class="head">Geroylar <i></i></div>
+          {% for hero in heroes %}
+            <article class="hero-card"><b>{{ hero.name }}</b><p class="muted">Daraja {{ hero.level }} · o'q {{ hero.patron }} · himoya {{ hero.himoya }} · bal {{ hero.ball }}</p></article>
+          {% empty %}<p class="empty">Hozircha geroy yo'q.</p>{% endfor %}
+        </section>
+        {% include "main/you_pager.html" %}
+      {% elif tab == "shield" %}
+        {% include "main/you_pager.html" %}
+        <section class="card" style="margin-top:14px">
+          <div class="head">Himoya <i></i></div>
+          {% for item in shields %}
+            <div class="shield"><b>{{ item.name }}</b><p class="muted">{{ item.count }} ta · {% if item.enabled %}yoqilgan{% else %}o'chirilgan{% endif %}</p></div>
+          {% empty %}<p class="empty">Profil topilmadi.</p>{% endfor %}
+        </section>
+        {% include "main/you_pager.html" %}
+      {% else %}
+        <div class="periods">
+          {% for item in periods %}<a class="{% if item.active %}on{% endif %}" href="{{ item.href }}">{{ item.label }}</a>{% endfor %}
+        </div>
+        <section class="card" style="margin-top:14px">
+          <div class="head">Statistika <i></i></div>
+          <div class="statbox"><b>O'yinlar</b><p class="muted">{{ games_count }}</p></div>
+          <div class="statbox"><b>G'alabalar</b><p class="muted">{{ wins }}</p></div>
+          <div class="statbox"><b>Almaz yozuvi</b><p class="muted">Kirim {{ diamond_in }} · chiqim {{ diamond_out }}</p></div>
+          <div class="statbox"><b>Bot puli yozuvi</b><p class="muted">Kirim {{ dollar_in }} · chiqim {{ dollar_out }}</p></div>
         </section>
       {% endif %}
-    {% elif tab == "heroes" %}
-      <section class="card" style="margin-top:14px">
-        <div class="head">Geroylar <i></i></div>
-        {% for hero in heroes %}
-          <article class="hero-card"><b>{{ hero.name }}</b><p class="muted">Daraja {{ hero.level }} · o'q {{ hero.patron }} · himoya {{ hero.himoya }} · bal {{ hero.ball }}</p></article>
-        {% empty %}<p class="empty">Hozircha geroy yo'q.</p>{% endfor %}
-      </section>
-    {% elif tab == "shield" %}
-      <section class="card" style="margin-top:14px">
-        <div class="head">Himoya <i></i></div>
-        {% for item in shields %}
-          <div class="shield"><b>{{ item.name }}</b><p class="muted">{{ item.count }} ta · {% if item.enabled %}yoqilgan{% else %}o'chirilgan{% endif %}</p></div>
-        {% empty %}<p class="empty">Profil topilmadi.</p>{% endfor %}
-      </section>
-    {% else %}
-      <section class="card" style="margin-top:14px">
-        <div class="head">Statistika <i></i></div>
-        <div class="statbox"><b>O'yinlar</b><p class="muted">{{ games_count }}</p></div>
-        <div class="statbox"><b>G'alabalar</b><p class="muted">{{ wins }}</p></div>
-        <div class="statbox"><b>Almaz yozuvi</b><p class="muted">Kirim {{ diamond_in }} · chiqim {{ diamond_out }}</p></div>
-        <div class="statbox"><b>Bot puli yozuvi</b><p class="muted">Kirim {{ dollar_in }} · chiqim {{ dollar_out }}</p></div>
-      </section>
     {% endif %}
 
     <nav class="dock">

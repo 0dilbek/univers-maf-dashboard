@@ -1,0 +1,7 @@
+{% if page_count %}
+<nav class="pager" aria-label="Sahifalar">
+  {% if prev_href %}<a href="{{ prev_href }}">Oldingi</a>{% else %}<span class="off">Oldingi</span>{% endif %}
+  <span>{{ page_number }} / {{ page_count }}</span>
+  {% if next_href %}<a href="{{ next_href }}">Keyingi</a>{% else %}<span class="off">Keyingi</span>{% endif %}
+</nav>
+{% endif %}

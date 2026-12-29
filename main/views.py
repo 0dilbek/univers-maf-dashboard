@@ -503,7 +503,7 @@ def _flow_row(request, key, grouped, selected):
         "secondary": secondary,
         "unit": spec.get("currency") or "dollar",
         "active": selected == key,
-        "href": _you_query(request, flow=None if selected == key else key, tab="wallet"),
+        "href": _you_query(request, flow=key, tab=None),
     }
 
 
@@ -601,6 +601,11 @@ def you_profile(request, token):
                 "when": format_when(entry.created_at),
             })
 
+    page_number = request.GET.get("page") or "1"
+    hero_page = Paginator(heroes, 8).get_page(page_number if tab == "heroes" else 1)
+    shield_page = Paginator(shields, 8).get_page(page_number if tab == "shield" else 1)
+    section_page = logs if flow else hero_page if tab == "heroes" else shield_page if tab == "shield" else None
+
     return render(request, "main/you.html", {
         "user": user,
         "username": _account_name(user),
@@ -609,6 +614,7 @@ def you_profile(request, token):
         "dollar": money(dollars),
         "himoya": f"{int(himoya)} ta",
         "hero_count": f"{len(heroes)} ta",
+        "heroes": list(hero_page.object_list),
         "voice_guard": presence(voice),
         "hero_guard": presence(hero_guard),
         "income_rows": [_flow_row(request, key, grouped, flow) for key in INCOME_FLOWS],
@@ -627,24 +633,27 @@ def you_profile(request, token):
         "flow_title": FLOWS[flow]["title"] if flow else "",
         "logs": log_rows,
         "log_page": logs,
-        "prev_href": _you_query(request, page=logs.previous_page_number()) if logs and logs.has_previous() else "",
-        "next_href": _you_query(request, page=logs.next_page_number()) if logs and logs.has_next() else "",
+        "prev_href": _you_query(request, page=section_page.previous_page_number()) if section_page and section_page.has_previous() else "",
+        "next_href": _you_query(request, page=section_page.next_page_number()) if section_page and section_page.has_next() else "",
+        "page_number": section_page.number if section_page else 0,
+        "page_count": section_page.paginator.num_pages if section_page else 0,
         "wallet_ready": wallet_ready,
         "tab": tab,
-        "heroes": heroes,
-        "shields": shields,
+        "focused": tab != "wallet" or bool(flow),
+        "home_href": _you_query(request, tab=None, flow=None, page=None),
+        "shields": list(shield_page.object_list),
         "games_count": money(profile.games_count if profile else 0),
         "wins": money(profile.wins if profile else 0),
         "tabs": [
-            {"key": "wallet", "label": "Hamyon", "href": _you_query(request, tab=None), "active": tab == "wallet"},
-            {"key": "heroes", "label": "Geroylar", "href": _you_query(request, tab="heroes"), "active": tab == "heroes"},
-            {"key": "shield", "label": "Himoya", "href": _you_query(request, tab="shield"), "active": tab == "shield"},
-            {"key": "stats", "label": "Statistika", "href": _you_query(request, tab="stats"), "active": tab == "stats"},
+            {"key": "wallet", "label": "Hamyon", "href": _you_query(request, tab=None, flow=None), "active": tab == "wallet" and not flow},
+            {"key": "heroes", "label": "Geroylar", "href": _you_query(request, tab="heroes", flow=None), "active": tab == "heroes"},
+            {"key": "shield", "label": "Himoya", "href": _you_query(request, tab="shield", flow=None), "active": tab == "shield"},
+            {"key": "stats", "label": "Statistika", "href": _you_query(request, tab="stats", flow=None), "active": tab == "stats"},
         ],
         "bot_url": settings.BOT_URL,
         "token": link.token,
-        "shield_href": _you_query(request, tab="shield"),
-        "heroes_href": _you_query(request, tab="heroes"),
+        "shield_href": _you_query(request, tab="shield", flow=None),
+        "heroes_href": _you_query(request, tab="heroes", flow=None),
     })
 
 
