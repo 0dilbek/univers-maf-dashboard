@@ -1,4 +1,5 @@
 from datetime import timedelta, timezone as dt_timezone
+from pathlib import Path
 
 from django.conf import settings
 from django.core.cache import cache
@@ -6,7 +7,8 @@ from django.core.paginator import Paginator
 from django.db import DatabaseError, connection
 from django.db.models import Case, Count, F, IntegerField, OuterRef, Q, Subquery, Sum, When
 from django.db.models.functions import Coalesce
-from django.http import JsonResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -640,4 +642,44 @@ def you_profile(request, token):
             {"key": "stats", "label": "Statistika", "href": _you_query(request, tab="stats"), "active": tab == "stats"},
         ],
         "bot_url": settings.BOT_URL,
+        "token": link.token,
+        "shield_href": _you_query(request, tab="shield"),
+        "heroes_href": _you_query(request, tab="heroes"),
     })
+
+
+def _avatar_path(telegram_id):
+    return Path(settings.BASE_DIR) / "media" / "you_avatars" / f"{telegram_id}.jpg"
+
+
+@csrf_exempt
+def save_you_photo(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "method"}, status=405)
+    raw_id = request.POST.get("user_id") or ""
+    photo = request.FILES.get("photo")
+    if not raw_id.isdigit() or photo is None or photo.size > 2_000_000:
+        return JsonResponse({"error": "bad"}, status=400)
+    head = photo.read(3)
+    photo.seek(0)
+    if head != b"\xff\xd8\xff":
+        return JsonResponse({"error": "bad"}, status=400)
+    user = User.objects.filter(user_id=int(raw_id)).first()
+    if user is None:
+        return JsonResponse({"error": "User not found"}, status=404)
+    path = _avatar_path(user.user_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as handle:
+        for chunk in photo.chunks():
+            handle.write(chunk)
+    return JsonResponse({"ok": True})
+
+
+def you_photo(request, token):
+    link = get_object_or_404(UserProfileLink, token=token)
+    if link.is_expired():
+        return HttpResponse(status=403)
+    path = _avatar_path(link.user.user_id)
+    if not path.is_file():
+        return HttpResponse(status=404)
+    return FileResponse(path.open("rb"), content_type="image/jpeg")
