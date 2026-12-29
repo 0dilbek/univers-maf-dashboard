@@ -663,6 +663,7 @@ class GameSetWeapons(models.Model):
     maska = models.BooleanField(default=True)
     geroy = models.BooleanField(default=True)
     active_role = models.BooleanField(default=True)
+    pichoq = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
