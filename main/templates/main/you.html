@@ -331,6 +331,38 @@
       box-shadow: inset 0 0 0 1px #f0d59a, 0 0 16px rgba(226, 192, 122, .25);
     }
     .dock svg { display: block; margin: 0 auto 5px; }
+    .pie-wrap { display: flex; gap: 8px; align-items: center; padding: 8px 14px 16px; }
+    .pie { position: relative; width: 150px; height: 150px; flex: 0 0 150px; }
+    .pie svg { width: 100%; height: 100%; display: block; }
+    .pie-mid {
+      position: absolute;
+      inset: 36px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .legend p { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; font-size: 13px; }
+    .legend b { color: var(--gold); margin-left: auto; }
+    .legend .muted { margin: 4px 0 0; }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+    .swatch.in { background: #e7c98a; }
+    .swatch.out { background: #d15b72; }
+    .trend { width: calc(100% - 16px); height: auto; display: block; margin: 6px 8px 0; }
+    .axis { position: relative; height: 18px; margin: 2px 14px 8px; }
+    .axis span {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .axis span:first-child { transform: translateX(0); }
+    .axis span:last-child { transform: translateX(-100%); }
   </style>
 </head>
 <body>
@@ -499,6 +531,48 @@
           {% for item in periods %}<a class="{% if item.active %}on{% endif %}" href="{{ item.href }}">{{ item.label }}</a>{% endfor %}
         </div>
         <section class="card" style="margin-top:14px">
+          <div class="head">{{ period_label }} <i></i></div>
+          <div class="pie-wrap">
+            <div class="pie">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(226,192,122,.18)" stroke-width="14"/>
+                {% if not pie.empty %}
+                  <g transform="rotate(-90 60 60)">
+                    {% if pie.expense_pct %}
+                      <circle cx="60" cy="60" r="42" fill="none" stroke="#d15b72" stroke-width="14" stroke-dasharray="{{ pie.expense_len }} {{ pie.circ }}" stroke-dashoffset="-{{ pie.income_len }}"/>
+                    {% endif %}
+                    {% if pie.income_pct %}
+                      <circle cx="60" cy="60" r="42" fill="none" stroke="#e7c98a" stroke-width="14" stroke-dasharray="{{ pie.income_len }} {{ pie.circ }}"/>
+                    {% endif %}
+                  </g>
+                {% endif %}
+              </svg>
+              <div class="pie-mid">{{ pie.verdict }}</div>
+            </div>
+            <div class="legend">
+              <p><i class="swatch in"></i> Kirim <b>{{ pie.income_text }}</b></p>
+              <p><i class="swatch out"></i> Chiqim <b>{{ pie.expense_text }}</b></p>
+              <p class="muted">Bot puli · shu davr · {{ pie.income_pct }}% / {{ pie.expense_pct }}%</p>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="head">{{ trend.grain_label }} <i></i></div>
+          <svg class="trend" viewBox="0 0 360 150" role="img" aria-label="Kirim va chiqim">
+            <line x1="6" y1="140" x2="354" y2="140" stroke="rgba(226,192,122,.25)"/>
+            <polyline points="{{ trend.expense_points }}" fill="none" stroke="#d15b72" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+            <polyline points="{{ trend.income_points }}" fill="none" stroke="#e7c98a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+          <div class="axis">
+            {% for mark in trend.marks %}<span style="left: {{ mark.x }}%">{{ mark.label }}</span>{% endfor %}
+          </div>
+          <div class="legend" style="padding: 0 14px 14px">
+            <p><i class="swatch in"></i> Kirim</p>
+            <p><i class="swatch out"></i> Chiqim</p>
+            <p class="muted">Yuqori nuqta {{ trend.peak_text }} · bot puli</p>
+          </div>
+        </section>
+        <section class="card">
           <div class="head">Statistika <i></i></div>
           <div class="statbox"><b>O'yinlar</b><p class="muted">{{ games_count }}</p></div>
           <div class="statbox"><b>G'alabalar</b><p class="muted">{{ wins }}</p></div>

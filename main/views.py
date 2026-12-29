@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db import DatabaseError, connection
 from django.db.models import Case, Count, F, IntegerField, OuterRef, Q, Subquery, Sum, When
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, TruncDate, TruncHour
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.shortcuts import get_object_or_404, redirect, render
@@ -42,12 +42,17 @@ from .you_page import (
     FLOWS,
     INCOME_FLOWS,
     PERIODS,
+    TASHKENT,
     amount_text,
+    chart_slots,
     format_when,
+    line_chart,
     money,
+    share_pie,
     narrow,
     period_start,
     presence,
+    series_from_rows,
     vip_label,
 )
 
@@ -605,6 +610,23 @@ def you_profile(request, token):
     hero_page = Paginator(heroes, 8).get_page(page_number if tab == "heroes" else 1)
     shield_page = Paginator(shields, 8).get_page(page_number if tab == "shield" else 1)
     section_page = logs if flow else hero_page if tab == "heroes" else shield_page if tab == "shield" else None
+    pie = share_pie(dollar_in, dollar_out) if wallet_ready else share_pie(0, 0)
+    trend = line_chart(["00"], [0], [0], "hour")
+    if tab == "stats" and wallet_ready:
+        try:
+            first_at = None
+            if period == "all":
+                first_at = WalletEntry.objects.filter(user_id=user.id, currency="dollar").order_by("created_at").values_list("created_at", flat=True).first()
+            grain, slots, labels = chart_slots(period, now, first_at)
+            line_qs = WalletEntry.objects.filter(user_id=user.id, currency="dollar")
+            if start is not None:
+                line_qs = line_qs.filter(created_at__gte=start)
+            trunc = TruncHour if grain == "hour" else TruncDate
+            bucket_rows = line_qs.annotate(bucket=trunc("created_at", tzinfo=TASHKENT)).values("bucket", "direction").annotate(total=Sum("amount"))
+            income_series, expense_series = series_from_rows(slots, grain, bucket_rows)
+            trend = line_chart(labels, income_series, expense_series, grain)
+        except DatabaseError:
+            trend = line_chart(["00"], [0], [0], "hour")
 
     return render(request, "main/you.html", {
         "user": user,
@@ -644,6 +666,9 @@ def you_profile(request, token):
         "shields": list(shield_page.object_list),
         "games_count": money(profile.games_count if profile else 0),
         "wins": money(profile.wins if profile else 0),
+        "pie": pie,
+        "period_label": dict(PERIODS)[period],
+        "trend": trend,
         "tabs": [
             {"key": "wallet", "label": "Hamyon", "href": _you_query(request, tab=None, flow=None), "active": tab == "wallet" and not flow},
             {"key": "heroes", "label": "Geroylar", "href": _you_query(request, tab="heroes", flow=None), "active": tab == "heroes"},
