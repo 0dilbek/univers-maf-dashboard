@@ -59,7 +59,82 @@
         <b>{{ blocked_share }}%</b>
         <span>Blok ulushi · {{ total_blocked }} / {{ total_users }}</span>
     </div>
+    <div class="gauge">
+        <svg viewBox="0 0 140 86" aria-label="G'alaba ulushi">
+            <defs>
+                <linearGradient id="gaugeWin" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#22d3ee"/>
+                    <stop offset="1" stop-color="#4ade80"/>
+                </linearGradient>
+            </defs>
+            <path d="M16 74 A 54 54 0 0 1 124 74" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M16 74 A 54 54 0 0 1 124 74" fill="none" stroke="url(#gaugeWin)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ win_share }} 100"/>
+        </svg>
+        <b>{{ win_share }}%</b>
+        <span>G'alaba ulushi · {{ played_games }} o'yin</span>
+    </div>
 </div>
+
+<div class="analysis-grid">
+    <section class="tg-card">
+        <div class="tg-card-header"><div class="title">14 kunlik transferlar</div></div>
+        <div class="bars">
+            {% for day in transfer_days %}
+            <div class="bar-pair" title="{{ day.label }}: dollar {{ day.dollar }}, almaz {{ day.diamond }}">
+                <i class="dollar" style="height: {{ day.dollar_h }}%"></i>
+                <i class="diamond" style="height: {{ day.diamond_h }}%"></i>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="axis-row">{% for label in day_labels %}{% if label %}<span>{{ label }}</span>{% endif %}{% endfor %}</div>
+        <p class="chart-note">Ko'k — dollar soni, pushti — almaz soni. Toshkent vaqti.</p>
+    </section>
+    <section class="tg-card">
+        <div class="tg-card-header"><div class="title">O'yin rejimlari</div></div>
+        <div class="hbars">
+            {% for item in modes %}
+            <div class="hbar"><span>{{ item.label }}</span><b><span style="width: {{ item.h }}%"></span></b><em>{{ item.n }}</em></div>
+            {% empty %}<p class="chart-note">Ma'lumot yo'q</p>{% endfor %}
+        </div>
+    </section>
+    <section class="tg-card">
+        <div class="tg-card-header"><div class="title">Yangi o'yinlar</div></div>
+        <svg class="trend-svg" viewBox="0 0 360 150" role="img" aria-label="14 kunlik o'yinlar">
+            <line x1="8" y1="132" x2="352" y2="132" stroke="rgba(140,160,255,.2)"/>
+            <polyline points="{{ game_line }}" fill="none" stroke="#3ee0ff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <div class="axis-row">{% for label in day_labels %}{% if label %}<span>{{ label }}</span>{% endif %}{% endfor %}</div>
+        <p class="chart-note">14 kunda boshlangan o'yinlar: {{ game_total }}</p>
+    </section>
+    <section class="tg-card">
+        <div class="tg-card-header"><div class="title">Bot puli kirim va chiqim</div></div>
+        <svg class="trend-svg" viewBox="0 0 360 150" role="img" aria-label="Hamyon">
+            <line x1="8" y1="132" x2="352" y2="132" stroke="rgba(140,160,255,.2)"/>
+            <polyline points="{{ wallet_out_line }}" fill="none" stroke="#ff4d8d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+            <polyline points="{{ wallet_in_line }}" fill="none" stroke="#e7c98a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <p class="chart-note">14 kun · kirim {{ wallet_in_total }} · chiqim {{ wallet_out_total }}</p>
+    </section>
+    <section class="tg-card">
+        <div class="tg-card-header"><div class="title">VIP darajalari</div></div>
+        <div class="hbars">
+            {% for item in tiers %}
+            <div class="hbar"><span>{{ item.label }}</span><b><span class="pink" style="width: {{ item.h }}%"></span></b><em>{{ item.n }}</em></div>
+            {% empty %}<p class="chart-note">VIP yo'q</p>{% endfor %}
+        </div>
+    </section>
+    <section class="tg-card">
+        <div class="tg-card-header"><div class="title">Faol o'yin bosqichi</div></div>
+        <div class="hbars">
+            {% for item in phases %}
+            <div class="hbar"><span>{{ item.label }}</span><b><span style="width: {{ item.h }}%"></span></b><em>{{ item.n }}</em></div>
+            {% empty %}<p class="chart-note">Faol o'yin yo'q</p>{% endfor %}
+            <div class="hbar"><span>Top 10 boylik</span><b><span class="pink" style="width: {{ wealth_share }}%"></span></b><em>{{ wealth_share }}%</em></div>
+        </div>
+        <p class="chart-note">Top 10 o'yinchining jami dollar ichidagi ulushi.</p>
+    </section>
+</div>
+{% if not analysis_ready %}<p class="chart-note">Ayrim tahlillar hozircha yuklanmadi.</p>{% endif %}
 
 <div class="row g-4">
     <!-- Top 10 o'yinchi -->

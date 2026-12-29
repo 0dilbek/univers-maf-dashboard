@@ -8,9 +8,9 @@ from django.core.cache import cache
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.http import Http404, JsonResponse
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import Sum, Count, Q, Subquery, OuterRef, CharField, Exists
-from django.db.models.functions import Cast
+from django.db.models.functions import Cast, TruncDate
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -20,6 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .models import (
     User, BlockedUser, Profile, Transfer, VipUser, Para, Geroy, Chat, Giveaway,
+    WalletEntry,
     CampaignLink,
     Game, GamePlayer, GamePhase, DiamondBuyStars, TransferPrice, GroupSubscription,
     BotErrorLog, ShopPrice, XCoinPrice, SubscriptionConfig, CrocodileProfile,
@@ -61,6 +62,43 @@ def _stat_item(label, value, icon, color="#5288c1"):
     return {"label": label, "value": value, "icon": icon, "color": color}
 
 
+def _share(part, whole):
+    if not whole:
+        return 0
+    return max(0, min(100, round(100 * part / whole)))
+
+
+def _spaced(value):
+    return f"{int(value or 0):,}".replace(",", " ")
+
+
+def _as_date(value, tz):
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.astimezone(tz).date() if value.tzinfo else value.date()
+    return value
+
+
+def _polyline(values):
+    count = len(values)
+    if not count:
+        return ""
+    peak = max(max(values), 1)
+    span = max(count - 1, 1)
+    coords = []
+    for index, value in enumerate(values):
+        x = 8 + (344 * index / span)
+        y = 14 + 118 * (1 - value / peak)
+        coords.append(f"{x:.1f},{y:.1f}")
+    return " ".join(coords)
+
+
+def _series(rows, slots, tz, field="n"):
+    totals = { _as_date(row["day"], tz): int(row[field] or 0) for row in rows }
+    return [totals.get(slot.date(), 0) for slot in slots]
+
+
 @login_required
 def dashboard(request):
     total_users = User.objects.filter(profile__isnull=False).count()
@@ -74,18 +112,121 @@ def dashboard(request):
         Transfer.objects.select_related('from_user', 'to_user')
     ).order_by('-created_at')[:10]
 
-    def share(part, whole):
-        if not whole:
-            return 0
-        return max(0, min(100, round(100 * part / whole)))
+    from zoneinfo import ZoneInfo
+
+    tz = ZoneInfo("Asia/Tashkent")
+    local = timezone.now().astimezone(tz)
+    start_day = local.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=13)
+    slots = [start_day + timedelta(days=offset) for offset in range(14)]
+    labels = [slot.strftime("%d.%m") for slot in slots]
+    analysis_ready = True
+    dollar_counts = [0] * 14
+    diamond_counts = [0] * 14
+    game_counts = [0] * 14
+    wallet_in = [0] * 14
+    wallet_out = [0] * 14
+    modes = []
+    phases = []
+    tiers = []
+    win_share = 0
+    wealth_share = 0
+    played_games = 0
+    try:
+        transfer_rows = (
+            Transfer.objects.filter(created_at__gte=start_day)
+            .annotate(day=TruncDate("created_at", tzinfo=tz))
+            .values("day", "type")
+            .annotate(n=Count("id"))
+        )
+        for row in transfer_rows:
+            index = next((i for i, slot in enumerate(slots) if slot.date() == _as_date(row["day"], tz)), None)
+            if index is None:
+                continue
+            if row["type"] == "diamond":
+                diamond_counts[index] = int(row["n"] or 0)
+            else:
+                dollar_counts[index] = int(row["n"] or 0)
+        game_rows = (
+            Game.objects.filter(created_at__gte=start_day)
+            .annotate(day=TruncDate("created_at", tzinfo=tz))
+            .values("day")
+            .annotate(n=Count("id"))
+        )
+        game_counts = _series(game_rows, slots, tz)
+        mode_rows = list(Game.objects.values("mode").annotate(n=Count("id")).order_by("-n")[:8])
+        mode_peak = max((row["n"] for row in mode_rows), default=0) or 1
+        modes = [
+            {"label": row["mode"] or "noma'lum", "n": row["n"], "h": _share(row["n"], mode_peak)}
+            for row in mode_rows
+        ]
+        phase_names = {"waiting": "Kutilyapti", "night": "Tun", "day": "Kun", "end": "Tugagan"}
+        phase_rows = list(Game.objects.filter(is_active=True).values("phase").annotate(n=Count("id")).order_by("-n"))
+        phase_peak = max((row["n"] for row in phase_rows), default=0) or 1
+        phases = [
+            {"label": phase_names.get(row["phase"], row["phase"] or "noma'lum"), "n": row["n"], "h": _share(row["n"], phase_peak)}
+            for row in phase_rows
+        ]
+        tier_rows = list(VipUser.objects.values("tier").annotate(n=Count("id")).order_by("-n"))
+        tier_total = sum(row["n"] for row in tier_rows) or 1
+        tiers = [
+            {"label": (row["tier"] or "plus").upper(), "n": row["n"], "h": _share(row["n"], tier_total)}
+            for row in tier_rows
+        ]
+        played = Profile.objects.filter(games_count__gt=0).aggregate(games=Sum("games_count"), wins=Sum("wins"))
+        played_games = int(played["games"] or 0)
+        win_share = _share(played["wins"] or 0, played_games)
+        dollar_total = Profile.objects.aggregate(total=Sum("dollar"))["total"] or 0
+        wealth_share = _share(sum(item.dollar or 0 for item in richest), dollar_total)
+    except DatabaseError:
+        analysis_ready = False
+    try:
+        wallet_rows = (
+            WalletEntry.objects.filter(currency="dollar", created_at__gte=start_day)
+            .annotate(day=TruncDate("created_at", tzinfo=tz))
+            .values("day", "direction")
+            .annotate(total=Sum("amount"))
+        )
+        for row in wallet_rows:
+            index = next((i for i, slot in enumerate(slots) if slot.date() == _as_date(row["day"], tz)), None)
+            if index is None:
+                continue
+            if row["direction"] == "in":
+                wallet_in[index] = int(row["total"] or 0)
+            elif row["direction"] == "out":
+                wallet_out[index] = int(row["total"] or 0)
+    except DatabaseError:
+        wallet_in = [0] * 14
+        wallet_out = [0] * 14
+
+    dollar_h = [_share(value, max(dollar_counts + diamond_counts) or 1) for value in dollar_counts]
+    diamond_h = [_share(value, max(dollar_counts + diamond_counts) or 1) for value in diamond_counts]
+    transfer_days = [
+        {"label": label, "dollar": dollar_counts[i], "diamond": diamond_counts[i], "dollar_h": dollar_h[i], "diamond_h": diamond_h[i]}
+        for i, label in enumerate(labels)
+    ]
 
     context = {
         'total_users': total_users,
         'total_vip': total_vip,
         'total_blocked': total_blocked,
         'total_transfers': total_transfers,
-        'vip_share': share(total_vip, total_users),
-        'blocked_share': share(total_blocked, total_users),
+        'vip_share': _share(total_vip, total_users),
+        'blocked_share': _share(total_blocked, total_users),
+        'win_share': win_share,
+        'played_games': _spaced(played_games),
+        'wealth_share': wealth_share,
+        'analysis_ready': analysis_ready,
+        'transfer_days': transfer_days,
+        'game_line': _polyline(game_counts),
+        'game_total': _spaced(sum(game_counts)),
+        'day_labels': [label if index in {0, 6, 13} else "" for index, label in enumerate(labels)],
+        'wallet_in_line': _polyline(wallet_in),
+        'wallet_out_line': _polyline(wallet_out),
+        'wallet_in_total': _spaced(sum(wallet_in)),
+        'wallet_out_total': _spaced(sum(wallet_out)),
+        'modes': modes,
+        'phases': phases,
+        'tiers': tiers,
         'top_players': top_players,
         'richest': richest,
         'recent_transfers': recent_transfers,
