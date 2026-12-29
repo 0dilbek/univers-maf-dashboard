@@ -61,6 +61,24 @@ class Profile(models.Model):
         return f"Profile: {self.user}"
 
 
+class WalletEntry(models.Model):
+    user = models.ForeignKey(User, related_name="wallet_entries", on_delete=models.CASCADE)
+    currency = models.CharField(max_length=8)
+    direction = models.CharField(max_length=3)
+    amount = models.BigIntegerField()
+    balance_after = models.BigIntegerField()
+    kind = models.CharField(max_length=32)
+    title = models.CharField(max_length=80)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "wallet_entries"
+        managed = False
+
+    def __str__(self):
+        return f"{self.direction} {self.amount} {self.currency}"
+
+
 class ActiveRole(models.Model):
     profile = models.ForeignKey(Profile, related_name="active_roles", on_delete=models.CASCADE)
     role = models.CharField(max_length=50)

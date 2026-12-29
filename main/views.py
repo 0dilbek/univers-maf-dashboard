@@ -1,8 +1,9 @@
 from datetime import timedelta, timezone as dt_timezone
 
+from django.conf import settings
 from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db import DatabaseError
+from django.db import DatabaseError, connection
 from django.db.models import Case, Count, F, IntegerField, OuterRef, Q, Subquery, Sum, When
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
@@ -28,10 +29,25 @@ from bot.models import (
     Transfer,
     User,
     VipUser,
+    WalletEntry,
     ActiveRole,
     XCoinWallet,
 )
 from .models import GroupOwner, GroupStatsLink, UserProfileLink
+from .you_page import (
+    CHIP_FLOWS,
+    EXPENSE_FLOWS,
+    FLOWS,
+    INCOME_FLOWS,
+    PERIODS,
+    amount_text,
+    format_when,
+    money,
+    narrow,
+    period_start,
+    presence,
+    vip_label,
+)
 
 
 ROLE_NAMES = [
@@ -122,7 +138,8 @@ def generate_user_profile_link(request):
         link = UserProfileLink.objects.create(user=user, expires_at=now + timedelta(days=1))
 
     url = request.build_absolute_uri(f'/profile/{link.token}/')
-    return JsonResponse({'url': url, 'expires_at': link.expires_at.isoformat()})
+    you_url = request.build_absolute_uri(f'/you/{link.token}/')
+    return JsonResponse({'url': url, 'you_url': you_url, 'expires_at': link.expires_at.isoformat()})
 
 
 def _period_start(period):
@@ -446,4 +463,181 @@ def user_profile(request, token):
         'games_page': games_page,
         'score': score,
         'groups_page': groups_page,
+    })
+
+
+def _you_query(request, **changes):
+    params = request.GET.copy()
+    for key, value in changes.items():
+        if value is None or value == "":
+            params.pop(key, None)
+        else:
+            params[key] = str(value)
+    if any(key in changes for key in ("flow", "period", "tab")):
+        params.pop("page", None)
+    encoded = params.urlencode()
+    return f"?{encoded}" if encoded else request.path
+
+
+def _account_name(user):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT username FROM "user" WHERE id = %s', [user.id])
+            row = cursor.fetchone()
+    except DatabaseError:
+        return ""
+    return (row[0] or "").strip() if row else ""
+
+
+def _flow_row(request, key, grouped, selected):
+    spec = FLOWS[key]
+    diamond, dollar = narrow(grouped, spec)
+    primary, secondary = amount_text(spec, diamond, dollar)
+    return {
+        "key": key,
+        "title": spec["title"],
+        "icon": spec["icon"],
+        "primary": primary,
+        "secondary": secondary,
+        "unit": spec.get("currency") or "dollar",
+        "active": selected == key,
+        "href": _you_query(request, flow=None if selected == key else key, tab="wallet"),
+    }
+
+
+def you_profile(request, token):
+    link = get_object_or_404(UserProfileLink, token=token)
+    if link.is_expired():
+        return render(request, "main/expired.html", {"subject": link.user}, status=403)
+
+    user = link.user
+    now = timezone.now()
+    period = request.GET.get("period") or "all"
+    if period not in {key for key, _ in PERIODS}:
+        period = "all"
+    tab = request.GET.get("tab") or "wallet"
+    if tab not in {"wallet", "heroes", "shield", "stats"}:
+        tab = "wallet"
+    flow = request.GET.get("flow") or ""
+    if flow not in FLOWS:
+        flow = ""
+
+    profile = None
+    vip = None
+    heroes = []
+    try:
+        profile = Profile.objects.filter(user=user).first()
+    except DatabaseError:
+        profile = None
+    try:
+        vip = VipUser.objects.filter(user=user).first()
+    except DatabaseError:
+        vip = None
+    try:
+        heroes = list(Geroy.objects.filter(user=user).order_by("-level", "name"))
+    except DatabaseError:
+        heroes = []
+
+    start = period_start(period, now)
+    grouped = []
+    logs = None
+    wallet_ready = True
+    try:
+        entries = WalletEntry.objects.filter(user_id=user.id)
+        if start is not None:
+            entries = entries.filter(created_at__gte=start)
+        grouped = list(entries.values("currency", "direction", "kind").annotate(total=Sum("amount")))
+        if flow:
+            spec = FLOWS[flow]
+            filtered = entries
+            if spec.get("direction"):
+                filtered = filtered.filter(direction=spec["direction"])
+            if spec.get("currency"):
+                filtered = filtered.filter(currency=spec["currency"])
+            if spec.get("kinds"):
+                filtered = filtered.filter(kind__in=list(spec["kinds"]))
+            logs = Paginator(filtered.order_by("-created_at", "-id"), 15).get_page(request.GET.get("page"))
+    except DatabaseError:
+        wallet_ready = False
+        grouped = []
+        logs = None
+
+    _, dollar_in = narrow(grouped, {"direction": "in", "currency": "dollar"})
+    _, dollar_out = narrow(grouped, {"direction": "out", "currency": "dollar"})
+    diamond_in, _ = narrow(grouped, {"direction": "in", "currency": "diamond"})
+    diamond_out, _ = narrow(grouped, {"direction": "out", "currency": "diamond"})
+
+    balance = profile.diamond if profile else 0
+    dollars = profile.dollar if profile else 0
+    himoya = profile.himoya if profile else 0
+    voice = profile.osishdan_himoya if profile else 0
+    hero_guard = profile.geroy_himoya if profile else 0
+    shields = []
+    if profile:
+        shields = [
+            {"name": "Himoya", "count": profile.himoya, "enabled": profile.on_himoya},
+            {"name": "Hujjat", "count": profile.hujjat, "enabled": profile.on_hujjat},
+            {"name": "Ovozdan himoya", "count": profile.osishdan_himoya, "enabled": profile.on_osishdan_himoya},
+            {"name": "Qotildan himoya", "count": profile.qotildan_himoya, "enabled": profile.on_qotildan_himoya},
+            {"name": "Geroydan himoya", "count": profile.geroy_himoya, "enabled": profile.on_geroy_himoya},
+            {"name": "Dori himoyasi", "count": profile.doridan_himoya, "enabled": profile.on_doridan_himoya},
+            {"name": "Slip himoya", "count": profile.slip_himoya, "enabled": profile.on_slip_himoya},
+            {"name": "Maska", "count": profile.maska, "enabled": profile.on_maska},
+            {"name": "Miltiq", "count": profile.miltiq, "enabled": profile.on_miltiq},
+        ]
+
+    log_rows = []
+    if logs is not None:
+        for entry in logs:
+            log_rows.append({
+                "title": entry.title,
+                "direction": "Kirim" if entry.direction == "in" else "Chiqim",
+                "incoming": entry.direction == "in",
+                "amount": money(entry.amount),
+                "currency": "Almaz" if entry.currency == "diamond" else "Bot puli",
+                "balance": money(entry.balance_after),
+                "when": format_when(entry.created_at),
+            })
+
+    return render(request, "main/you.html", {
+        "user": user,
+        "username": _account_name(user),
+        "vip_text": vip_label(getattr(vip, "expires_at", None), getattr(vip, "created_at", None), now) if vip else None,
+        "diamond": money(balance),
+        "dollar": money(dollars),
+        "himoya": f"{int(himoya)} ta",
+        "hero_count": f"{len(heroes)} ta",
+        "voice_guard": presence(voice),
+        "hero_guard": presence(hero_guard),
+        "income_rows": [_flow_row(request, key, grouped, flow) for key in INCOME_FLOWS],
+        "expense_rows": [_flow_row(request, key, grouped, flow) for key in EXPENSE_FLOWS],
+        "chips": [_flow_row(request, key, grouped, flow) for key in CHIP_FLOWS],
+        "periods": [
+            {"key": key, "label": label, "active": period == key, "href": _you_query(request, period=None if key == "all" else key)}
+            for key, label in PERIODS
+        ],
+        "dollar_in": money(dollar_in),
+        "dollar_out": money(dollar_out),
+        "dollar_net": money(dollar_in - dollar_out),
+        "dollar_net_negative": dollar_in - dollar_out < 0,
+        "diamond_in": money(diamond_in),
+        "diamond_out": money(diamond_out),
+        "flow_title": FLOWS[flow]["title"] if flow else "",
+        "logs": log_rows,
+        "log_page": logs,
+        "prev_href": _you_query(request, page=logs.previous_page_number()) if logs and logs.has_previous() else "",
+        "next_href": _you_query(request, page=logs.next_page_number()) if logs and logs.has_next() else "",
+        "wallet_ready": wallet_ready,
+        "tab": tab,
+        "heroes": heroes,
+        "shields": shields,
+        "games_count": money(profile.games_count if profile else 0),
+        "wins": money(profile.wins if profile else 0),
+        "tabs": [
+            {"key": "wallet", "label": "Hamyon", "href": _you_query(request, tab=None), "active": tab == "wallet"},
+            {"key": "heroes", "label": "Geroylar", "href": _you_query(request, tab="heroes"), "active": tab == "heroes"},
+            {"key": "shield", "label": "Himoya", "href": _you_query(request, tab="shield"), "active": tab == "shield"},
+            {"key": "stats", "label": "Statistika", "href": _you_query(request, tab="stats"), "active": tab == "stats"},
+        ],
+        "bot_url": settings.BOT_URL,
     })

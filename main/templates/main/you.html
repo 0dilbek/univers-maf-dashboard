@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE BLOODY — Profil</title>
+  <style>
+    :root {
+      --bg: #14080c;
+      --card: #241016;
+      --card-2: #1a0c12;
+      --line: rgba(214, 176, 96, .45);
+      --gold: #f0d48a;
+      --gold-2: #c9a15b;
+      --text: #f6efe2;
+      --muted: #b9a48a;
+      --in: #d7b56a;
+      --out: #e07a62;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(120, 28, 36, .45), transparent 60%),
+        #070406;
+      color: var(--text);
+      font-family: "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .phone {
+      width: min(460px, 100%);
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 0 14px 108px;
+      background:
+        linear-gradient(180deg, rgba(42, 12, 18, .2), rgba(8, 3, 5, .55)),
+        var(--bg);
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 2px 8px;
+    }
+    .back, .menu {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-size: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .brand strong { display: block; letter-spacing: .08em; font-size: 15px; }
+    .brand small { color: var(--muted); letter-spacing: .12em; font-size: 11px; }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-2);
+      background:
+        radial-gradient(circle at 50% 40%, #3a241c, #12080c 70%);
+      box-shadow: inset 0 0 0 3px rgba(20, 8, 12, .8);
+    }
+    .hero { text-align: center; padding: 18px 0 8px; }
+    .kicker {
+      margin: 0;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 22px;
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-weight: 500;
+      font-size: 42px;
+      letter-spacing: .14em;
+    }
+    .crown { color: var(--gold); letter-spacing: .4em; font-size: 14px; }
+    .rule {
+      height: 1px;
+      margin: 8px auto 0;
+      width: 180px;
+      background: linear-gradient(90deg, transparent, var(--gold-2), transparent);
+    }
+    .card {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(58, 24, 32, .92), rgba(18, 8, 12, .96));
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .28);
+      overflow: hidden;
+    }
+    .who {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 16px 8px;
+    }
+    .avatar {
+      width: 74px;
+      height: 74px;
+      flex: 0 0 74px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-2);
+      background:
+        radial-gradient(circle at 50% 30%, #5a4034, #1a1014 72%);
+    }
+    .who p { margin: 0; color: var(--muted); font-size: 12px; }
+    .who strong { display: block; margin-top: 2px; font-size: 18px; }
+    .vip {
+      display: inline-flex;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-2);
+      color: var(--gold);
+      font-size: 13px;
+    }
+    .stat { padding: 4px 10px 12px; }
+    .stat a, .stat .line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 8px;
+      border-top: 1px solid rgba(214, 176, 96, .16);
+      color: #f3e7d4;
+    }
+    .stat .name { flex: 1; }
+    .stat .value { color: var(--gold); font-variant-numeric: tabular-nums; }
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 16px 8px;
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: 650;
+    }
+    .head span { flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-2), transparent); }
+    .periods, .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 0; }
+    .periods a, .chips a {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 176, 96, .35);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .periods a.on, .chips a.on, .row.on {
+      color: #1a0e08;
+      background: linear-gradient(180deg, #f0d48a, #c79645);
+      border-color: transparent;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-top: 1px solid rgba(214, 176, 96, .14);
+    }
+    .row .label { flex: 1; }
+    .row small { display: block; color: var(--muted); font-size: 11px; }
+    .row b { color: var(--gold); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .formula {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #4a2030, #2a121c);
+      text-align: center;
+    }
+    .formula p { margin: 0 0 8px; color: var(--gold); }
+    .formula strong {
+      display: block;
+      color: var(--gold);
+      font-size: 20px;
+      letter-spacing: .02em;
+    }
+    .formula em { display: block; margin-top: 8px; color: var(--muted); font-style: normal; font-size: 12px; }
+    .logs { margin-top: 14px; }
+    .log {
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(214, 176, 96, .28);
+      background: rgba(16, 6, 10, .72);
+    }
+    .log-top, .log-meta { display: flex; justify-content: space-between; gap: 8px; }
+    .pill {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      background: rgba(224, 122, 98, .18);
+      color: var(--out);
+    }
+    .pill.in { background: rgba(215, 181, 106, .16); color: var(--in); }
+    .log-amt { margin: 6px 0; font-size: 18px; color: var(--gold); }
+    .log-meta { color: var(--muted); font-size: 12px; }
+    .pager { display: flex; justify-content: space-between; margin-top: 10px; }
+    .pager a { color: var(--gold); }
+    .empty { color: var(--muted); padding: 8px 16px 16px; font-size: 13px; }
+    .hero-card, .shield, .statbox {
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(214, 176, 96, .28);
+      background: rgba(16, 6, 10, .66);
+    }
+    .hero-card b, .shield b { color: var(--gold); }
+    .muted { color: var(--muted); }
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: min(432px, calc(100% - 20px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .dock a {
+      text-align: center;
+      padding: 10px 4px 8px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #2a1218;
+      color: var(--gold);
+      font-size: 12px;
+    }
+    .dock a.on { background: linear-gradient(180deg, #6a3040, #3a1824); }
+    .dock svg { display: block; margin: 0 auto 4px; }
+    .ico { width: 22px; height: 22px; flex: 0 0 22px; color: var(--gold-2); }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header class="top">
+      <a class="back" href="{{ bot_url }}" aria-label="Botga qaytish">←</a>
+      <div class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <strong>THE BLOODY</strong>
+          <small>Telegram Bot</small>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="kicker">/you</p>
+      <h1>PROFIL</h1>
+      <div class="crown">♛</div>
+      <div class="rule"></div>
+    </section>
+
+    <section class="card">
+      <div class="who">
+        <div class="avatar" aria-hidden="true"></div>
+        <div>
+          <p>Foydalanuvchi nomi</p>
+          <strong>{{ user.full_name|default:user.user_id }}</strong>
+          <p>{% if username %}@{{ username }}{% else %}ID {{ user.user_id }}{% endif %}</p>
+          {% if vip_text %}<span class="vip">♛ {{ vip_text }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="stat">
+        <div class="line"><span class="ico">◆</span><span class="name">Almaz hisobi</span><span class="value">{{ diamond }}</span></div>
+        <div class="line"><span class="ico">◎</span><span class="name">Bot puli hisobi</span><span class="value">{{ dollar }}</span></div>
+        <div class="line"><span class="ico">▣</span><span class="name">Himoya</span><span class="value">{{ himoya }}</span></div>
+        <div class="line"><span class="ico">⚔</span><span class="name">Geroylar</span><span class="value">{{ hero_count }}</span></div>
+        <div class="line"><span class="ico">♫</span><span class="name">Ovozdan himoya</span><span class="value">{{ voice_guard }}</span></div>
+        <div class="line"><span class="ico">⛨</span><span class="name">Geroydan himoya</span><span class="value">{{ hero_guard }}</span></div>
+      </div>
+    </section>
+
+    {% if tab == "wallet" %}
+      <div class="periods">
+        {% for item in periods %}
+          <a href="{{ item.href }}" class="{% if item.active %}on{% endif %}">{{ item.label }}</a>
+        {% endfor %}
+      </div>
+
+      <section class="card">
+        <div class="head">Profil jami kirim <span></span></div>
+        {% for row in income_rows %}
+          <a class="row {% if row.active %}on{% endif %}" href="{{ row.href }}">
+            <span class="label">{{ row.title }}{% if row.secondary %}<small>{{ row.secondary }}</small>{% endif %}</span>
+            <b>{{ row.primary }}{% if row.unit == "diamond" %} ◆{% endif %}</b>
+          </a>
+        {% endfor %}
+      </section>
+
+      <section class="card">
+        <div class="head">Jami chiqim <span></span></div>
+        {% for row in expense_rows %}
+          <a class="row {% if row.active %}on{% endif %}" href="{{ row.href }}">
+            <span class="label">{{ row.title }}</span>
+            <b>{{ row.primary }}{% if row.unit == "diamond" %} ◆{% endif %}</b>
+          </a>
+        {% endfor %}
+      </section>
+
+      <section class="formula">
+        <p>⚖ Kirim − chiqim = bot puli yozuvi</p>
+        <strong>{{ dollar_in }} − {{ dollar_out }} = {% if dollar_net_negative %}−{% endif %}{{ dollar_net }}</strong>
+        <em>Kartadagi hisob hozirgi balans. Formula faqat yozib borilgan bot puli. Eski amallar ro'yxatda yo'q.</em>
+      </section>
+
+      <div class="chips">
+        {% for row in chips %}
+          <a href="{{ row.href }}" class="{% if row.active %}on{% endif %}">{{ row.title }}</a>
+        {% endfor %}
+      </div>
+
+      {% if not wallet_ready %}
+        <p class="empty">Hamyon yozuvi hali tayyor emas. Yangi amallar keyinroq shu yerda ko'rinadi.</p>
+      {% elif flow_title %}
+        <section class="logs">
+          <div class="head">{{ flow_title }} <span></span></div>
+          {% for item in logs %}
+            <article class="log">
+              <div class="log-top">
+                <b>{{ item.title }}</b>
+                <span class="pill {% if item.incoming %}in{% endif %}">{{ item.direction }}</span>
+              </div>
+              <div class="log-amt">{% if item.incoming %}+{% else %}−{% endif %} {{ item.amount }} {{ item.currency }}</div>
+              <div class="log-meta"><span>Qolgan: {{ item.balance }}</span><span>{{ item.when }}</span></div>
+            </article>
+          {% empty %}
+            <p class="empty">Bu filtrda yozuv yo'q. Yangi amallar shu yerdan ko'rinadi.</p>
+          {% endfor %}
+          {% if prev_href or next_href %}
+            <div class="pager">
+              {% if prev_href %}<a href="{{ prev_href }}">Oldingi</a>{% else %}<span></span>{% endif %}
+              {% if next_href %}<a href="{{ next_href }}">Keyingi</a>{% endif %}
+            </div>
+          {% endif %}
+        </section>
+      {% else %}
+        <p class="empty">Kirim yoki chiqim qatorini bosing. Shu turdagi aniq yozuvlar ochiladi.</p>
+      {% endif %}
+
+    {% elif tab == "heroes" %}
+      <section class="card">
+        <div class="head">Geroylar <span></span></div>
+        {% for hero in heroes %}
+          <article class="hero-card">
+            <b>{{ hero.name }}</b>
+            <p class="muted">Daraja {{ hero.level }} · o'q {{ hero.patron }} · himoya {{ hero.himoya }} · bal {{ hero.ball }}</p>
+          </article>
+        {% empty %}
+          <p class="empty">Hozircha geroy yo'q.</p>
+        {% endfor %}
+      </section>
+
+    {% elif tab == "shield" %}
+      <section class="card">
+        <div class="head">Himoya <span></span></div>
+        <p class="empty">Bu hozirgi zaxira. Olmos va bot puli harakati Hamyon bo'limida yoziladi.</p>
+        {% for item in shields %}
+          <div class="shield">
+            <b>{{ item.name }}</b>
+            <p class="muted">{{ item.count }} ta · {% if item.enabled %}yoqilgan{% else %}o'chirilgan{% endif %}</p>
+          </div>
+        {% empty %}
+          <p class="empty">Profil topilmadi.</p>
+        {% endfor %}
+      </section>
+
+    {% else %}
+      <section class="card">
+        <div class="head">Statistika <span></span></div>
+        <div class="statbox"><b>O'yinlar</b><p class="muted">{{ games_count }}</p></div>
+        <div class="statbox"><b>G'alabalar</b><p class="muted">{{ wins }}</p></div>
+        <div class="statbox"><b>Almaz yozuvi</b><p class="muted">Kirim {{ diamond_in }} · chiqim {{ diamond_out }}</p></div>
+        <div class="statbox"><b>Bot puli yozuvi</b><p class="muted">Kirim {{ dollar_in }} · chiqim {{ dollar_out }}</p></div>
+      </section>
+    {% endif %}
+
+    <nav class="dock">
+      {% for item in tabs %}
+        <a href="{{ item.href }}" class="{% if item.active %}on{% endif %}">{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</body>
+</html>
