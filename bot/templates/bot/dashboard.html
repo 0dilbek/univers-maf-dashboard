@@ -3,39 +3,61 @@
 
 {% block content %}
 <div class="page-header">
-    <h1><i class="bi bi-speedometer2 me-2" style="color:#5288c1"></i>Dashboard</h1>
+    <h1>Dashboard</h1>
     <p>Bot statistikasi va umumiy ma'lumotlar</p>
 </div>
 
-<!-- Stat cards -->
-<div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
-        <div class="stat-card">
-            <div class="icon" style="background:#1a3049"><i class="bi bi-people" style="color:#5288c1"></i></div>
-            <div class="value">{{ total_users }}</div>
-            <div class="label">Jami foydalanuvchilar</div>
-        </div>
+<div class="metric-strip">
+    <a class="metric" href="{% url 'users' %}">
+        <i class="bi bi-people"></i>
+        <div><div class="metric-label">Foydalanuvchilar</div><div class="metric-sub">Profili bor</div></div>
+        <span class="pill">{{ total_users }}</span>
+    </a>
+    <a class="metric" href="{% url 'vip' %}">
+        <i class="bi bi-star"></i>
+        <div><div class="metric-label">VIP</div><div class="metric-sub">Faol obuna</div></div>
+        <span class="pill">{{ total_vip }}</span>
+    </a>
+    <a class="metric" href="{% url 'blocked' %}">
+        <i class="bi bi-slash-circle"></i>
+        <div><div class="metric-label">Blok</div><div class="metric-sub">Cheklanganlar</div></div>
+        <span class="pill">{{ total_blocked }}</span>
+    </a>
+    <a class="metric" href="{% url 'transfers' %}">
+        <i class="bi bi-arrow-left-right"></i>
+        <div><div class="metric-label">Transfer</div><div class="metric-sub">Jami o'tkazma</div></div>
+        <span class="pill">{{ total_transfers }}</span>
+    </a>
+</div>
+
+<div class="gauge-grid">
+    <div class="gauge">
+        <svg viewBox="0 0 140 86" aria-label="VIP ulushi">
+            <defs>
+                <linearGradient id="gaugeVip" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#ff4d8d"/>
+                    <stop offset="1" stop-color="#ff8a5b"/>
+                </linearGradient>
+            </defs>
+            <path d="M16 74 A 54 54 0 0 1 124 74" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M16 74 A 54 54 0 0 1 124 74" fill="none" stroke="url(#gaugeVip)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ vip_share }} 100"/>
+        </svg>
+        <b>{{ vip_share }}%</b>
+        <span>VIP ulushi · {{ total_vip }} / {{ total_users }}</span>
     </div>
-    <div class="col-6 col-md-3">
-        <div class="stat-card">
-            <div class="icon" style="background:#3d2a0f"><i class="bi bi-star" style="color:#ffd700"></i></div>
-            <div class="value" style="color:#ffd700">{{ total_vip }}</div>
-            <div class="label">VIP foydalanuvchilar</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="stat-card">
-            <div class="icon" style="background:#3d1212"><i class="bi bi-slash-circle" style="color:#f44336"></i></div>
-            <div class="value" style="color:#f44336">{{ total_blocked }}</div>
-            <div class="label">Bloklangan</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="stat-card">
-            <div class="icon" style="background:#162a3d"><i class="bi bi-arrow-left-right" style="color:#71bafa"></i></div>
-            <div class="value" style="color:#71bafa">{{ total_transfers }}</div>
-            <div class="label">Jami transferlar</div>
-        </div>
+    <div class="gauge">
+        <svg viewBox="0 0 140 86" aria-label="Blok ulushi">
+            <defs>
+                <linearGradient id="gaugeBlock" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#7a5cff"/>
+                    <stop offset="1" stop-color="#3ee0ff"/>
+                </linearGradient>
+            </defs>
+            <path d="M16 74 A 54 54 0 0 1 124 74" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M16 74 A 54 54 0 0 1 124 74" fill="none" stroke="url(#gaugeBlock)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ blocked_share }} 100"/>
+        </svg>
+        <b>{{ blocked_share }}%</b>
+        <span>Blok ulushi · {{ total_blocked }} / {{ total_users }}</span>
     </div>
 </div>
 

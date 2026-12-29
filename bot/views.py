@@ -74,11 +74,18 @@ def dashboard(request):
         Transfer.objects.select_related('from_user', 'to_user')
     ).order_by('-created_at')[:10]
 
+    def share(part, whole):
+        if not whole:
+            return 0
+        return max(0, min(100, round(100 * part / whole)))
+
     context = {
         'total_users': total_users,
         'total_vip': total_vip,
         'total_blocked': total_blocked,
         'total_transfers': total_transfers,
+        'vip_share': share(total_vip, total_users),
+        'blocked_share': share(total_blocked, total_users),
         'top_players': top_players,
         'richest': richest,
         'recent_transfers': recent_transfers,
